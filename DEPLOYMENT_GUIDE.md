@@ -1,0 +1,66 @@
+# Deployment Guide — Vercel (`diyaarora.com`)
+
+This project is engineered for serverless deployment on **Vercel** with zero runtime local filesystem dependencies and no database in Version 1.
+
+---
+
+## 1. Pre-Deployment Verification
+
+Run locally before pushing:
+
+```bash
+npm run typecheck
+npm run lint
+npm run build
+npm run readiness
+npm run test:e2e
+```
+
+---
+
+## 2. Hosting Plan & Commercial Use Review
+
+- **Vercel Hobby** may be used for eligible personal, non-commercial portfolio and preview development.
+- Before launching for public business or commercial services in the future, review Vercel's current terms and upgrade to **Vercel Pro** if required for commercial hosting compliance.
+
+---
+
+## 3. Environment Variables
+
+Configure these in the Vercel Project Settings (**Environment Variables**). Never commit `.env.local` or secrets to Git.
+
+| Variable                           | Scope                          | Purpose                                                                                |
+| ---------------------------------- | ------------------------------ | -------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_COMING_SOON`          | Production (`true` initially)  | Enables Coming Soon mode when `true` or unset. Set to `false` to launch full website.  |
+| `NEXT_PUBLIC_SITE_URL`             | Production / Preview           | Canonical base URL (`https://diyaarora.com`)                                           |
+| `NEXT_PUBLIC_ALLOW_INDEXING`       | Production (`false` initially) | Controls `<meta name="robots">` and `robots.txt`. Keep `false` on preview deployments. |
+| `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` | Public (Optional)              | Web3Forms access key for general enquiry delivery                                      |
+| `NEXT_PUBLIC_HCAPTCHA_SITE_KEY`    | Public (Optional)              | Optional custom hCaptcha sitekey (defaults to Web3Forms free-tier sitekey)             |
+
+The application builds, renders, and serves all routes cleanly even when `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` is omitted.
+
+---
+
+## 4. Preview Deployment Behaviour
+
+- `src/lib/seo.ts` and `src/app/robots.ts` explicitly check `process.env.VERCEL_ENV !== 'preview'` in addition to `NEXT_PUBLIC_ALLOW_INDEXING === 'true'`.
+- Preview deployments on `*.vercel.app` automatically serve `noindex, nofollow` and `Disallow: /` in `robots.txt` so staging URLs are never indexed by search engines.
+
+---
+
+## 5. Activating General Enquiry Email Delivery
+
+1. Generate an access key at [web3forms.com](https://web3forms.com) for Diya's verified email address and enable **hCaptcha** in the Web3Forms form settings.
+2. Add `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` in Vercel Environment Variables.
+3. Redeploy and submit a test enquiry on `/contact`.
+
+---
+
+## 6. Domain & Production Indexing Activation
+
+1. Add `diyaarora.com` and `www.diyaarora.com` in Vercel Domains and configure DNS records (`A` / `CNAME`) per Vercel's instructions.
+2. Confirm Diya Arora has reviewed:
+   - All personal, academic, and contact information in `src/config/site.ts`
+   - `/privacy-policy` and `/disclaimer` pages (remove draft review labels once approved)
+3. Set `NEXT_PUBLIC_ALLOW_INDEXING=true` for the **Production** environment only and redeploy.
+4. Verify `https://diyaarora.com/robots.txt` and `https://diyaarora.com/sitemap.xml` in Google Search Console.

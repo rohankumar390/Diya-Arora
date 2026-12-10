@@ -12,6 +12,13 @@
 
 # testing
 /coverage
+/playwright-report
+/test-results
+/qa-artifacts
+
+# private personal assets (preserved locally until final public launch)
+/public/images/diya-arora-profile.jpg
+/public/images/diya-arora-profile.webp
 
 # next.js
 /.next/
@@ -32,6 +39,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel

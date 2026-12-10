@@ -1,0 +1,53 @@
+import { z } from 'zod';
+
+export const ENQUIRY_CATEGORIES = [
+  'General enquiry',
+  'Educational collaboration',
+  'Workshop enquiry',
+  'Professional networking',
+  'Other',
+] as const;
+
+export type EnquiryCategory = (typeof ENQUIRY_CATEGORIES)[number];
+
+export const enquirySchema = z.object({
+  fullName: z
+    .string()
+    .trim()
+    .min(2, 'Please enter your full name (at least 2 characters).')
+    .max(100, 'Full name must be 100 characters or fewer.'),
+  email: z
+    .string()
+    .trim()
+    .min(1, 'Please enter your email address.')
+    .max(160, 'Email address must be 160 characters or fewer.')
+    .email('Please enter a valid email address.'),
+  phone: z
+    .string()
+    .trim()
+    .max(24, 'Phone number must be 24 characters or fewer.')
+    .refine(
+      (val) => val === '' || /^[+\d\s()-]{7,24}$/.test(val),
+      'Please enter a valid phone number or leave this field blank.'
+    )
+    .optional()
+    .default(''),
+  category: z.enum(ENQUIRY_CATEGORIES, {
+    message: 'Please select an enquiry category.',
+  }),
+  message: z
+    .string()
+    .trim()
+    .min(10, 'Please include a short message (at least 10 characters).')
+    .max(2000, 'Message must be 2000 characters or fewer.'),
+  privacyAccepted: z.boolean().refine((val) => val === true, {
+    message:
+      'Please acknowledge the privacy notice and confirm no sensitive health records are included.',
+  }),
+  // Honeypot field: bots often auto-fill this hidden field; humans leave it blank
+  website: z.string().max(0, 'Invalid submission.').optional().default(''),
+  hCaptchaToken: z.string().max(4096).optional().default(''),
+});
+
+export type EnquiryFormInput = z.input<typeof enquirySchema>;
+export type EnquiryFormValues = z.infer<typeof enquirySchema>;
