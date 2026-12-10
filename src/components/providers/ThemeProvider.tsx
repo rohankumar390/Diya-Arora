@@ -2,7 +2,6 @@
 
 import type { ReactNode } from 'react';
 import { ThemeProvider as NextThemesProvider } from 'next-themes';
-import { MotionConfig } from 'motion/react';
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   return (
@@ -12,7 +11,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       enableSystem
       disableTransitionOnChange={false}
     >
-      <MotionConfig reducedMotion="user">{children}</MotionConfig>
+      {children}
     </NextThemesProvider>
   );
 }

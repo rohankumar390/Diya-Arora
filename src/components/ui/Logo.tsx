@@ -26,6 +26,7 @@ export function Logo({
   className,
 }: LogoProps) {
   const sizeClass = VARIANT_CLASSES[variant];
+  const loadingMode = priority ? 'eager' : 'lazy';
 
   return (
     <span className={cn('inline-flex items-center select-none', className)}>
@@ -34,7 +35,8 @@ export function Logo({
         alt="Diya Arora"
         width={618}
         height={416}
-        priority={priority}
+        sizes="(max-width: 768px) 64px, 80px"
+        loading={loadingMode}
         className={cn(sizeClass, 'block w-auto object-contain dark:hidden')}
       />
       <Image
@@ -42,7 +44,8 @@ export function Logo({
         alt="Diya Arora"
         width={618}
         height={416}
-        priority={priority}
+        sizes="(max-width: 768px) 64px, 80px"
+        loading={loadingMode}
         className={cn(sizeClass, 'hidden w-auto object-contain dark:block')}
       />
     </span>
