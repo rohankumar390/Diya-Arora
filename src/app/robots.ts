@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
   const baseUrl = siteConfig.siteUrl.replace(/\/$/, '');
   const isPreview = process.env.VERCEL_ENV === 'preview';
 
-  if (isPreview) {
+  if (isPreview || !siteConfig.allowSearchIndexing) {
     return {
       rules: {
         userAgent: '*',
@@ -29,16 +29,6 @@ export default function robots(): MetadataRoute.Robots {
           '/api/',
           '/images/diya-arora-profile',
         ],
-      },
-      sitemap: `${baseUrl}/sitemap.xml`,
-    };
-  }
-
-  if (!siteConfig.allowSearchIndexing) {
-    return {
-      rules: {
-        userAgent: '*',
-        disallow: '/',
       },
       sitemap: `${baseUrl}/sitemap.xml`,
     };

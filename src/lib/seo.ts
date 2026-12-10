@@ -26,9 +26,10 @@ export function createPageMetadata({
   const comingSoon = isComingSoonMode();
   const isPreview = process.env.VERCEL_ENV === 'preview';
 
-  const shouldIndex = comingSoon
-    ? path === '/' && !isPreview
-    : siteConfig.allowSearchIndexing && !isPreview;
+  const shouldIndex =
+    siteConfig.allowSearchIndexing &&
+    !isPreview &&
+    (!comingSoon || path === '/');
 
   return {
     title: absoluteTitle ? { absolute: title } : title,

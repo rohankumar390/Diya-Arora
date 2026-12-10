@@ -1,5 +1,20 @@
 import type { SiteConfig } from '@/types/site';
 
+export const CANONICAL_PRODUCTION_SITE_URL = 'https://www.diyaarora.com';
+
+function normalizeSiteUrl(rawUrl?: string): string {
+  const trimmed = rawUrl?.trim().replace(/\/+$/, '');
+  if (!trimmed) {
+    return CANONICAL_PRODUCTION_SITE_URL;
+  }
+
+  if (/^https?:\/\/(www\.)?diyaarora\.com$/i.test(trimmed)) {
+    return CANONICAL_PRODUCTION_SITE_URL;
+  }
+
+  return trimmed;
+}
+
 /**
  * Central configuration for diyaarora.com.
  *
@@ -213,7 +228,7 @@ export const siteConfig: SiteConfig = {
     linkedin: null,
     youtube: null,
   },
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL || 'https://diyaarora.com',
+  siteUrl: normalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL),
   // Production indexing enabled unless explicitly set to "false"; preview deployments stay noindex
   allowSearchIndexing: process.env.NEXT_PUBLIC_ALLOW_INDEXING !== 'false',
   lastUpdated: '2026-11-27',

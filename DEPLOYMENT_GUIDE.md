@@ -32,7 +32,7 @@ Configure these in the Vercel Project Settings (**Environment Variables**). Neve
 | Variable                           | Scope                         | Purpose                                                                                                                                             |
 | ---------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `NEXT_PUBLIC_COMING_SOON`          | Production (`true` initially) | Enables Coming Soon mode when `true` or unset. Set to `false` to launch full website.                                                               |
-| `NEXT_PUBLIC_SITE_URL`             | Production / Preview          | Canonical base URL (`https://diyaarora.com`)                                                                                                        |
+| `NEXT_PUBLIC_SITE_URL`             | Production / Preview          | Canonical base URL (`https://www.diyaarora.com`)                                                                                                    |
 | `NEXT_PUBLIC_ALLOW_INDEXING`       | Production (`true`)           | Controls `<meta name="robots">` and `robots.txt` on production. Set to `false` to pause indexing. Preview deployments stay `noindex` automatically. |
 | `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` | Public (Optional)             | Web3Forms access key for general enquiry delivery                                                                                                   |
 | `NEXT_PUBLIC_HCAPTCHA_SITE_KEY`    | Public (Optional)             | Optional custom hCaptcha sitekey (defaults to Web3Forms free-tier sitekey)                                                                          |
@@ -58,9 +58,9 @@ The application builds, renders, and serves all routes cleanly even when `NEXT_P
 
 ## 6. Domain & Production Indexing Activation
 
-1. Add `diyaarora.com` and `www.diyaarora.com` in Vercel Domains and configure DNS records (`A` / `CNAME`) per Vercel's instructions.
+1. Add `diyaarora.com` and `www.diyaarora.com` in Vercel Domains (with `www.diyaarora.com` as primary and `diyaarora.com` redirecting permanently to `www.diyaarora.com`) and configure DNS records (`A` / `CNAME`) per Vercel's instructions.
 2. Confirm Diya Arora has reviewed:
    - All personal, academic, and contact information in `src/config/site.ts`
    - `/privacy-policy` and `/disclaimer` pages (remove draft review labels once approved)
 3. Set `NEXT_PUBLIC_ALLOW_INDEXING=true` for the **Production** environment only and redeploy.
-4. Verify `https://diyaarora.com/robots.txt` and `https://diyaarora.com/sitemap.xml` in Google Search Console.
+4. Verify `https://www.diyaarora.com/robots.txt` and `https://www.diyaarora.com/sitemap.xml` in Google Search Console.

@@ -38,6 +38,29 @@ if (IS_COMING_SOON) {
         .getAttribute('content');
       expect(robotsMeta).toContain('index');
 
+      const canonical = await page
+        .locator('link[rel="canonical"]')
+        .getAttribute('href');
+      expect(canonical).toBe('https://www.diyaarora.com');
+
+      const ogUrl = await page
+        .locator('meta[property="og:url"]')
+        .getAttribute('content');
+      expect(ogUrl).toBe('https://www.diyaarora.com');
+
+      const ogImage = await page
+        .locator('meta[property="og:image"]')
+        .getAttribute('content');
+      expect(ogImage).toContain('https://www.diyaarora.com/opengraph-image');
+
+      const jsonLdScripts = await page
+        .locator('script[type="application/ld+json"]')
+        .allInnerTexts();
+      expect(jsonLdScripts.length).toBe(1);
+      const websiteJsonLd = JSON.parse(jsonLdScripts[0]);
+      expect(websiteJsonLd['@type']).toBe('WebSite');
+      expect(websiteJsonLd.url).toBe('https://www.diyaarora.com');
+
       const bodyText = await page.locator('body').innerText();
       expect(bodyText).toContain('DIYA ARORA');
       expect(bodyText).toMatch(/PSYCHOLOGY.*MENTAL WELLNESS.*PERSONAL GROWTH/i);
@@ -89,11 +112,24 @@ if (IS_COMING_SOON) {
       for (const privatePath of [
         '/images/diya-arora-profile.jpg',
         '/images/diya-arora-profile.webp',
+        '/images/DIYA-ARORA-PROFILE.webp',
+        '/_next/image?url=%2Fimages%2Fdiya-arora-profile.webp&w=1080&q=75',
         '/api/enquiry',
+        '/api',
       ]) {
         const res = await request.get(privatePath, { maxRedirects: 0 });
         expect(res.status()).toBe(404);
       }
+
+      // Non-www apex host permanently redirects to canonical https://www.diyaarora.com
+      const apexRes = await request.get('/about', {
+        maxRedirects: 0,
+        headers: { 'x-forwarded-host': 'diyaarora.com' },
+      });
+      expect(apexRes.status()).toBe(308);
+      expect(apexRes.headers()['location']).toBe(
+        'https://www.diyaarora.com/about'
+      );
     });
 
     test('serves restricted sitemap.xml, robots.txt, manifest, and DA icons', async ({
@@ -102,15 +138,19 @@ if (IS_COMING_SOON) {
       const sitemapRes = await request.get('/sitemap.xml');
       expect(sitemapRes.status()).toBe(200);
       const sitemapBody = await sitemapRes.text();
-      expect(sitemapBody).toContain('https://diyaarora.com');
+      expect(sitemapBody).toContain('<loc>https://www.diyaarora.com</loc>');
       expect(sitemapBody).not.toContain('/about');
       expect(sitemapBody).not.toContain('/contact');
+      expect(sitemapBody.match(/<loc>/g)?.length).toBe(1);
 
       const robotsRes = await request.get('/robots.txt');
       expect(robotsRes.status()).toBe(200);
       const robotsBody = await robotsRes.text();
       expect(robotsBody).toContain('Disallow: /about');
       expect(robotsBody).toContain('Disallow: /images/diya-arora-profile');
+      expect(robotsBody).toContain(
+        'Sitemap: https://www.diyaarora.com/sitemap.xml'
+      );
 
       for (const asset of [
         '/favicon.ico',
@@ -291,13 +331,15 @@ if (IS_COMING_SOON) {
       const sitemapRes = await request.get('/sitemap.xml');
       expect(sitemapRes.status()).toBe(200);
       const sitemapBody = await sitemapRes.text();
-      expect(sitemapBody).toContain('https://diyaarora.com/about');
-      expect(sitemapBody).toContain('https://diyaarora.com/contact');
+      expect(sitemapBody).toContain('https://www.diyaarora.com/about');
+      expect(sitemapBody).toContain('https://www.diyaarora.com/contact');
 
       const robotsRes = await request.get('/robots.txt');
       expect(robotsRes.status()).toBe(200);
       const robotsBody = await robotsRes.text();
-      expect(robotsBody).toContain('Sitemap:');
+      expect(robotsBody).toContain(
+        'Sitemap: https://www.diyaarora.com/sitemap.xml'
+      );
 
       const icon16 = await request.get('/icons/favicon-16x16.png');
       expect(icon16.status()).toBe(200);
@@ -345,7 +387,7 @@ if (IS_COMING_SOON) {
       expect(types).toContain('WebSite');
       const person = parsed.find((item) => item['@type'] === 'Person');
       expect(person?.image).toBe(
-        'https://diyaarora.com/images/diya-arora-profile.webp'
+        'https://www.diyaarora.com/images/diya-arora-profile.webp'
       );
       expect(JSON.stringify(parsed)).not.toMatch(/MedicalClinic|Physician/i);
     });
