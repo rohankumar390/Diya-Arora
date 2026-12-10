@@ -256,7 +256,7 @@ export const siteConfig: SiteConfig = {
     onlineConsultation: false,
     payments: false,
     patientDashboard: false,
-    analytics: false,
+    analytics: true,
   },
   seo: {
     siteName: 'Diya Arora',

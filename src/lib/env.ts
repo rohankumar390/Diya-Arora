@@ -21,6 +21,20 @@ export function getWeb3FormsAccessKey(): string | null {
   return key ? key : null;
 }
 
+export function getGoogleAnalyticsMeasurementId(): string | null {
+  const id = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim();
+  if (!id) return null;
+  return /^G-[A-Z0-9]{6,20}$/i.test(id) ? id.toUpperCase() : null;
+}
+
+export function isAnalyticsEnvironmentEnabled(): boolean {
+  return (
+    process.env.NODE_ENV === 'production' &&
+    process.env.VERCEL_ENV !== 'preview' &&
+    Boolean(getGoogleAnalyticsMeasurementId())
+  );
+}
+
 export function getHCaptchaSiteKey(): string {
   return (
     process.env.NEXT_PUBLIC_HCAPTCHA_SITE_KEY?.trim() ||

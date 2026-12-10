@@ -104,6 +104,16 @@ export default function PrivacyPolicyPage() {
                 hCaptcha (protects the general enquiry form against automated
                 spam submissions).
               </li>
+              <li>
+                <strong className="font-medium text-[var(--text-primary)]">
+                  Website Analytics (Consent-Based, when enabled):
+                </strong>{' '}
+                Google Analytics 4 (loaded on{' '}
+                <code className="text-xs">www.diyaarora.com</code> only after
+                your explicit consent to understand anonymous, aggregate page
+                views, with advertising personalization, Google Signals, and
+                form/enquiry data collection disabled).
+              </li>
             </ul>
             <p className="mt-3">
               This website does not load advertising trackers, Meta Pixel,

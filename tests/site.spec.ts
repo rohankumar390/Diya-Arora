@@ -585,13 +585,14 @@ if (IS_COMING_SOON) {
       ).toBeVisible();
     });
 
-    test('privacy policy discloses Web3Forms and hCaptcha accurately', async ({
+    test('privacy policy discloses Web3Forms, hCaptcha, and consent-based GA4 accurately', async ({
       page,
     }) => {
       await page.goto('/privacy-policy', { waitUntil: 'networkidle' });
       const bodyText = await page.locator('body').innerText();
       expect(bodyText).toContain('Web3Forms');
       expect(bodyText).toContain('hCaptcha');
+      expect(bodyText).toContain('Google Analytics 4');
       expect(bodyText).not.toMatch(/Resend|Cloudflare Turnstile/i);
     });
 
@@ -691,3 +692,181 @@ if (IS_COMING_SOON) {
     });
   });
 }
+
+test.describe('Privacy-first GA4 gating and consent', () => {
+  const configuredGaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim();
+
+  test('disables Google Analytics and consent UI on non-production hostnames (127.0.0.1)', async ({
+    page,
+  }) => {
+    const gaRequests: string[] = [];
+    page.on('request', (req) => {
+      if (
+        req.url().includes('googletagmanager.com') ||
+        req.url().includes('google-analytics.com')
+      ) {
+        gaRequests.push(req.url());
+      }
+    });
+
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await expect(
+      page.getByRole('region', { name: /Analytics consent/i })
+    ).toHaveCount(0);
+    await expect(
+      page.locator('script[src*="googletagmanager.com"]')
+    ).toHaveCount(0);
+    expect(gaRequests).toEqual([]);
+  });
+
+  if (configuredGaId && process.env.VERCEL_ENV !== 'preview') {
+    test('enforces consent before loading GA4 on www.diyaarora.com with privacy defaults and single tag initialization', async ({
+      page,
+    }) => {
+      const gtagRequests: string[] = [];
+
+      await page.route('https://www.googletagmanager.com/**', async (route) => {
+        gtagRequests.push(route.request().url());
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/javascript',
+          body: '/* stubbed gtag.js for Playwright verification */',
+        });
+      });
+
+      await page.route('https://www.diyaarora.com/**', async (route) => {
+        const reqUrl = new URL(route.request().url());
+        const localUrl = `http://127.0.0.1:3100${reqUrl.pathname}${reqUrl.search}`;
+        const res = await route.fetch({ url: localUrl });
+        await route.fulfill({ response: res });
+      });
+
+      // 1. Fresh visit with sensitive query parameters: banner shown, NO GA loaded before consent
+      await page.goto(
+        'https://www.diyaarora.com/?email=visitor@example.com&message=private',
+        { waitUntil: 'networkidle' }
+      );
+
+      const consentRegion = page.getByRole('region', {
+        name: /Analytics consent/i,
+      });
+      await expect(consentRegion).toBeVisible();
+      expect(gtagRequests).toEqual([]);
+      await expect(
+        page.locator('script[src*="googletagmanager.com"]')
+      ).toHaveCount(0);
+
+      // 2. Decline consent: banner disappears and stays disabled across reload
+      await page.getByRole('button', { name: /^Decline$/i }).click();
+      await expect(consentRegion).toHaveCount(0);
+      await page.reload({ waitUntil: 'networkidle' });
+      await expect(consentRegion).toHaveCount(0);
+      expect(gtagRequests).toEqual([]);
+
+      // 3. Reset consent and Accept: GA4 loads once with privacy hardening & no query leakage
+      await page.evaluate(() => window.localStorage.clear());
+      await page.goto(
+        'https://www.diyaarora.com/?email=visitor@example.com&message=private',
+        { waitUntil: 'networkidle' }
+      );
+      await expect(consentRegion).toBeVisible();
+
+      await page.getByRole('button', { name: /^Accept$/i }).click();
+      await expect(consentRegion).toHaveCount(0);
+
+      await expect.poll(() => gtagRequests.length, { timeout: 5000 }).toBe(1);
+      expect(gtagRequests[0]).toBe(
+        `https://www.googletagmanager.com/gtag/js?id=${configuredGaId}`
+      );
+      await expect(page.locator('script#_next-ga')).toHaveCount(1);
+      await expect(page.locator('script#_next-ga-init')).toHaveCount(1);
+
+      const dataLayerSnapshot = await page.evaluate(() => {
+        const dl = (window as unknown as { dataLayer?: unknown[] }).dataLayer;
+        return (dl || []).map((entry) =>
+          Array.isArray(entry)
+            ? entry
+            : typeof entry === 'object' && entry !== null && 'length' in entry
+              ? Array.from(entry as ArrayLike<unknown>)
+              : entry
+        );
+      });
+
+      const serialized = JSON.stringify(dataLayerSnapshot);
+      expect(serialized).not.toContain('visitor@example.com');
+      expect(serialized).not.toContain('message=private');
+
+      expect(dataLayerSnapshot).toContainEqual([
+        'consent',
+        'default',
+        expect.objectContaining({
+          ad_storage: 'denied',
+          ad_user_data: 'denied',
+          ad_personalization: 'denied',
+          analytics_storage: 'granted',
+        }),
+      ]);
+      expect(dataLayerSnapshot).toContainEqual([
+        'set',
+        'allow_google_signals',
+        false,
+      ]);
+      expect(dataLayerSnapshot).toContainEqual([
+        'set',
+        'allow_ad_personalization_signals',
+        false,
+      ]);
+      expect(dataLayerSnapshot).toContainEqual([
+        'set',
+        { page_location: 'https://www.diyaarora.com/' },
+      ]);
+
+      const configEntries = dataLayerSnapshot.filter(
+        (item) =>
+          Array.isArray(item) &&
+          item[0] === 'config' &&
+          item[1] === configuredGaId
+      );
+      expect(configEntries).toHaveLength(1);
+
+      const manualPageViewEntries = dataLayerSnapshot.filter(
+        (item) =>
+          Array.isArray(item) && item[0] === 'event' && item[1] === 'page_view'
+      );
+      expect(manualPageViewEntries).toHaveLength(0);
+
+      // 4. Reload persists consent and loads GA exactly once without banner
+      await page.reload({ waitUntil: 'networkidle' });
+      await expect(consentRegion).toHaveCount(0);
+      await expect(page.locator('script#_next-ga')).toHaveCount(1);
+
+      // 5. In Full Website mode, client navigation updates sanitized location without duplicate tags
+      if (!IS_COMING_SOON) {
+        await page.locator('header nav a[href="/about"]').first().click();
+        await page.waitForURL('https://www.diyaarora.com/about');
+        await expect(page.locator('script#_next-ga')).toHaveCount(1);
+        const postNavSnapshot = await page.evaluate(() => {
+          const dl = (window as unknown as { dataLayer?: unknown[] }).dataLayer;
+          return (dl || []).map((entry) =>
+            Array.isArray(entry)
+              ? entry
+              : typeof entry === 'object' && entry !== null && 'length' in entry
+                ? Array.from(entry as ArrayLike<unknown>)
+                : entry
+          );
+        });
+        expect(postNavSnapshot).toContainEqual([
+          'set',
+          { page_location: 'https://www.diyaarora.com/about' },
+        ]);
+        const postNavConfigs = postNavSnapshot.filter(
+          (item) =>
+            Array.isArray(item) &&
+            item[0] === 'config' &&
+            item[1] === configuredGaId
+        );
+        expect(postNavConfigs).toHaveLength(1);
+      }
+    });
+  }
+});

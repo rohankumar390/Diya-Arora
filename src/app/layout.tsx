@@ -1,11 +1,16 @@
 import type { Metadata, Viewport } from 'next';
 import { Bodoni_Moda, Geist } from 'next/font/google';
 import { ThemeProvider } from '@/components/providers/ThemeProvider';
+import { GoogleAnalyticsManager } from '@/components/providers/GoogleAnalyticsManager';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { WhatsAppButton } from '@/components/ui/WhatsAppButton';
 import { siteConfig } from '@/config/site';
-import { isComingSoonMode } from '@/lib/env';
+import {
+  getGoogleAnalyticsMeasurementId,
+  isAnalyticsEnvironmentEnabled,
+  isComingSoonMode,
+} from '@/lib/env';
 import { buildPersonJsonLd, buildWebSiteJsonLd } from '@/lib/seo';
 import './globals.css';
 
@@ -76,6 +81,11 @@ export function generateMetadata(): Metadata {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   const comingSoon = isComingSoonMode();
+  const gaMeasurementId = siteConfig.features.analytics
+    ? getGoogleAnalyticsMeasurementId()
+    : null;
+  const analyticsAllowedEnv =
+    Boolean(gaMeasurementId) && isAnalyticsEnvironmentEnabled();
   const personJsonLd = comingSoon ? null : buildPersonJsonLd();
   const websiteJsonLd = buildWebSiteJsonLd();
 
@@ -113,6 +123,10 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           </main>
           {!comingSoon && <SiteFooter />}
           {!comingSoon && <WhatsAppButton />}
+          <GoogleAnalyticsManager
+            measurementId={gaMeasurementId}
+            analyticsAllowedEnv={analyticsAllowedEnv}
+          />
         </ThemeProvider>
       </body>
     </html>

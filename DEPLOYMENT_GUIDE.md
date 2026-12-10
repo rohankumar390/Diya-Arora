@@ -29,13 +29,15 @@ npm run test:e2e
 
 Configure these in the Vercel Project Settings (**Environment Variables**). Never commit `.env.local` or secrets to Git.
 
-| Variable                           | Scope                         | Purpose                                                                                                                                             |
-| ---------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_COMING_SOON`          | Production (`true` initially) | Enables Coming Soon mode when `true` or unset. Set to `false` to launch full website.                                                               |
-| `NEXT_PUBLIC_SITE_URL`             | Production / Preview          | Canonical base URL (`https://www.diyaarora.com`)                                                                                                    |
-| `NEXT_PUBLIC_ALLOW_INDEXING`       | Production (`true`)           | Controls `<meta name="robots">` and `robots.txt` on production. Set to `false` to pause indexing. Preview deployments stay `noindex` automatically. |
-| `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` | Public (Optional)             | Web3Forms access key for general enquiry delivery                                                                                                   |
-| `NEXT_PUBLIC_HCAPTCHA_SITE_KEY`    | Public (Optional)             | Optional custom hCaptcha sitekey (defaults to Web3Forms free-tier sitekey)                                                                          |
+| Variable                           | Scope                         | Purpose                                                                                                                                                    |
+| ---------------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_COMING_SOON`          | Production (`true` initially) | Enables Coming Soon mode when `true` or unset. Set to `false` to launch full website.                                                                      |
+| `NEXT_PUBLIC_SITE_URL`             | Production / Preview          | Canonical base URL (`https://www.diyaarora.com`)                                                                                                           |
+| `NEXT_PUBLIC_ALLOW_INDEXING`       | Production (`true`)           | Controls `<meta name="robots">` and `robots.txt` on production. Set to `false` to pause indexing. Preview deployments stay `noindex` automatically.        |
+| `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` | Public (Optional)             | Web3Forms access key for general enquiry delivery                                                                                                          |
+| `NEXT_PUBLIC_HCAPTCHA_SITE_KEY`    | Public (Optional)             | Optional custom hCaptcha sitekey (defaults to Web3Forms free-tier sitekey)                                                                                 |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID`    | Production (`G-E5WTC2DSE7`)   | Optional GA4 Measurement ID. Active only in production on `www.diyaarora.com` after explicit user consent. Disabled on localhost, dev, and preview builds. |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID`    | Production (`G-E5WTC2DSE7`)   | Optional GA4 Measurement ID. Active only in production on `www.diyaarora.com` after explicit user consent. Disabled on localhost, dev, and preview builds. |
 
 The application builds, renders, and serves all routes cleanly even when `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` is omitted.
 
@@ -64,3 +66,13 @@ The application builds, renders, and serves all routes cleanly even when `NEXT_P
    - `/privacy-policy` and `/disclaimer` pages (remove draft review labels once approved)
 3. Set `NEXT_PUBLIC_ALLOW_INDEXING=true` for the **Production** environment only and redeploy.
 4. Verify `https://www.diyaarora.com/robots.txt` and `https://www.diyaarora.com/sitemap.xml` in Google Search Console.
+
+---
+
+## 7. Privacy-First Google Analytics 4 Setup
+
+1. Add `NEXT_PUBLIC_GA_MEASUREMENT_ID=G-E5WTC2DSE7` to **Production** Environment Variables in Vercel (leave unset or empty for Preview/Development; client checks also restrict loading exclusively to `www.diyaarora.com` after explicit visitor consent).
+2. In the GA4 Admin console for `G-E5WTC2DSE7`:
+   - Keep **Google Signals** and **Ads Personalization** disabled.
+   - Under **Data Streams -> Enhanced Measurement**, disable **Form interactions** so enquiry form activity is never automatically captured (page-view measurement remains enabled for general navigation without duplicate hits).
+   - Ensure no Google Ads linking or remarketing audiences are configured.
