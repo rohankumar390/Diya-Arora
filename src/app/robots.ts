@@ -20,7 +20,7 @@ export default function robots(): MetadataRoute.Robots {
     return {
       rules: {
         userAgent: '*',
-        allow: ['/$', '/images/logo.png', '/images/logo-dark.png', '/icons/'],
+        allow: '/',
         disallow: [
           '/about',
           '/contact',

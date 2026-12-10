@@ -55,10 +55,10 @@ export function createPageMetadata({
     robots: shouldIndex
       ? {
           index: true,
-          follow: comingSoon ? false : true,
+          follow: true,
           googleBot: {
             index: true,
-            follow: comingSoon ? false : true,
+            follow: true,
           },
         }
       : {

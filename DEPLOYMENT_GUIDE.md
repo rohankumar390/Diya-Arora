@@ -29,13 +29,13 @@ npm run test:e2e
 
 Configure these in the Vercel Project Settings (**Environment Variables**). Never commit `.env.local` or secrets to Git.
 
-| Variable                           | Scope                          | Purpose                                                                                |
-| ---------------------------------- | ------------------------------ | -------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_COMING_SOON`          | Production (`true` initially)  | Enables Coming Soon mode when `true` or unset. Set to `false` to launch full website.  |
-| `NEXT_PUBLIC_SITE_URL`             | Production / Preview           | Canonical base URL (`https://diyaarora.com`)                                           |
-| `NEXT_PUBLIC_ALLOW_INDEXING`       | Production (`false` initially) | Controls `<meta name="robots">` and `robots.txt`. Keep `false` on preview deployments. |
-| `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` | Public (Optional)              | Web3Forms access key for general enquiry delivery                                      |
-| `NEXT_PUBLIC_HCAPTCHA_SITE_KEY`    | Public (Optional)              | Optional custom hCaptcha sitekey (defaults to Web3Forms free-tier sitekey)             |
+| Variable                           | Scope                         | Purpose                                                                                                                                             |
+| ---------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_COMING_SOON`          | Production (`true` initially) | Enables Coming Soon mode when `true` or unset. Set to `false` to launch full website.                                                               |
+| `NEXT_PUBLIC_SITE_URL`             | Production / Preview          | Canonical base URL (`https://diyaarora.com`)                                                                                                        |
+| `NEXT_PUBLIC_ALLOW_INDEXING`       | Production (`true`)           | Controls `<meta name="robots">` and `robots.txt` on production. Set to `false` to pause indexing. Preview deployments stay `noindex` automatically. |
+| `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` | Public (Optional)             | Web3Forms access key for general enquiry delivery                                                                                                   |
+| `NEXT_PUBLIC_HCAPTCHA_SITE_KEY`    | Public (Optional)             | Optional custom hCaptcha sitekey (defaults to Web3Forms free-tier sitekey)                                                                          |
 
 The application builds, renders, and serves all routes cleanly even when `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` is omitted.
 

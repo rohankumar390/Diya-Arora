@@ -214,8 +214,8 @@ export const siteConfig: SiteConfig = {
     youtube: null,
   },
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL || 'https://diyaarora.com',
-  // Keep false on preview/incomplete deployments; enable only after owner review & content completion
-  allowSearchIndexing: process.env.NEXT_PUBLIC_ALLOW_INDEXING === 'true',
+  // Production indexing enabled unless explicitly set to "false"; preview deployments stay noindex
+  allowSearchIndexing: process.env.NEXT_PUBLIC_ALLOW_INDEXING !== 'false',
   lastUpdated: '2026-11-27',
   eligibility: {
     independentPracticeConfirmed: false,
