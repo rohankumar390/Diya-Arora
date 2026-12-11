@@ -22,7 +22,17 @@ const RATE_LIMIT_WINDOW_MS = 10 * 60_000;
 const MAX_SUBMISSIONS_PER_WINDOW = 3;
 const MIN_INTERACTION_MS = 250;
 
-let submissionInFlightLock = false;
+const activeSubmissionLocks = new Set<string>();
+
+function acquireSubmissionLock(key: string): boolean {
+  if (activeSubmissionLocks.has(key)) return false;
+  activeSubmissionLocks.add(key);
+  return true;
+}
+
+function releaseSubmissionLock(key: string): void {
+  activeSubmissionLocks.delete(key);
+}
 
 interface RateLimitState {
   timestamps: number[];
@@ -157,7 +167,6 @@ export function EnquiryForm({
     if (
       !canSubmit ||
       !resolvedAccessKey ||
-      submissionInFlightLock ||
       submitState.status === 'submitting'
     ) {
       return;
@@ -184,7 +193,9 @@ export function EnquiryForm({
       return;
     }
 
-    submissionInFlightLock = true;
+    if (!acquireSubmissionLock(fingerprint)) {
+      return;
+    }
     setSubmitState({ status: 'submitting', message: null });
 
     try {
@@ -246,7 +257,7 @@ export function EnquiryForm({
           'A network error interrupted your submission. Please try again shortly.',
       });
     } finally {
-      submissionInFlightLock = false;
+      releaseSubmissionLock(fingerprint);
     }
   };
 
