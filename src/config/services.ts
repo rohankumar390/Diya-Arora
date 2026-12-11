@@ -93,12 +93,13 @@ export const SERVICE_CATEGORIES: ServiceCategoryMeta[] = [
     tagline:
       'Our signature reflective offering — grounded tarot sessions paired with traditional intuitive disciplines.',
     summary:
-      'Tarot card reading serves as a calm mirror for self-reflection, relationships, career choices, and personal growth, alongside astrology, numerology, palmistry, and face reading.',
+      'Tarot card reading serves as a calm mirror for self-reflection, relationships, career choices, and personal growth, alongside Akashic Records Reading, astrology, numerology, palmistry, and face reading.',
     scopeBadge: 'Signature Spiritual Offering · Formats Pending Confirmation',
     scopeNotice:
-      'Tarot, astrology, numerology, palm reading, and face reading are spiritual, intuitive, and belief-based practices for personal reflection. No guaranteed future predictions or medical/psychological substitutes are claimed.',
+      'Tarot, Akashic Records Reading, astrology, numerology, palm reading, and face reading are spiritual, intuitive, and belief-based practices for personal reflection. No guaranteed future predictions or medical/psychological substitutes are claimed.',
     topics: [
       'Signature Tarot Card Reading',
+      'Akashic Records Reading',
       'Love & Relationship Tarot',
       'Career & Direction Tarot',
       'Astrology & Numerology',

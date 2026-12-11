@@ -197,10 +197,11 @@ export function SiteFooter() {
 
         <p className="mt-8 max-w-[78ch] text-[0.8rem] leading-relaxed text-[var(--mute)]">
           Educational psychology information, non-clinical guidance, and
-          spiritual or holistic practices (tarot, astrology, numerology,
-          palmistry, face reading, Pranic healing, Vastu, and crystals) are
-          clearly separated and are not a substitute for licensed medical or
-          mental health care. Emergency or crisis support is not provided here.
+          spiritual or holistic practices (tarot, Akashic Records Reading,
+          astrology, numerology, palmistry, face reading, Pranic healing, Vastu,
+          and crystals) are clearly separated and are not a substitute for
+          licensed medical or mental health care. Emergency or crisis support is
+          not provided here.
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--line)] pt-5 text-[0.8rem] text-[var(--mute)]">

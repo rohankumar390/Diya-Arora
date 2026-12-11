@@ -356,6 +356,7 @@ if (IS_COMING_SOON) {
       expect(sitemapRes.status()).toBe(200);
       const sitemapBody = await sitemapRes.text();
       expect(sitemapBody).toContain('https://www.diyaarora.com');
+      expect(sitemapBody).toContain('<lastmod>2026-12-12');
       expect(sitemapBody).toContain(
         'https://www.diyaarora.com/mental-wellbeing'
       );
@@ -426,6 +427,8 @@ if (IS_COMING_SOON) {
       const types = parsed.map((item) => item['@type']);
       expect(types).toContain('Person');
       expect(types).toContain('WebSite');
+      expect(types).toContain('ItemList');
+      expect(JSON.stringify(parsed)).toContain('Akashic Records Reading');
       const person = parsed.find((item) => item['@type'] === 'Person');
       expect(person?.image).toBe(
         'https://www.diyaarora.com/images/diya-arora-profile.webp'
@@ -698,6 +701,16 @@ if (IS_COMING_SOON) {
         await expect(nav.getByRole('link', { name: label })).toBeVisible();
       }
 
+      const akashicSection = page.locator('#akashic-records-reading');
+      await akashicSection.scrollIntoViewIfNeeded();
+      await expect(akashicSection).toBeVisible();
+      await expect(akashicSection).toContainText('Akashic Records Reading');
+      await expect(
+        akashicSection.getByRole('link', {
+          name: /Enquire About Akashic Records/i,
+        })
+      ).toHaveAttribute('href', '/contact');
+
       const astrologerBtn = page.getByRole('button', { name: /Astrology/i });
       await astrologerBtn.scrollIntoViewIfNeeded();
       await expect(astrologerBtn).toHaveAttribute('aria-expanded', 'false');
@@ -738,12 +751,13 @@ if (IS_COMING_SOON) {
         await expect(submitButton).toBeEnabled();
       }
 
-      // Verify approved 12 options and exclusion of clinical child psychology / psychotherapy
+      // Verify approved 13 options and exclusion of clinical child psychology / psychotherapy
       const optionTexts = await page
         .locator('#category option')
         .allInnerTexts();
       expect(optionTexts).toContain('Emotional well-being enquiry');
       expect(optionTexts).toContain('Tarot card reading');
+      expect(optionTexts).toContain('Akashic Records reading');
       expect(optionTexts).toContain('General enquiry');
       expect(optionTexts).not.toContain('Child psychology enquiry');
 

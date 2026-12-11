@@ -5,6 +5,7 @@ export const ENQUIRY_CATEGORIES = [
   'Life counselling',
   'Relationship coaching',
   'Tarot card reading',
+  'Akashic Records reading',
   'Astrology',
   'Numerology',
   'Palm reading',

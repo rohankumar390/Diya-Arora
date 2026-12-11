@@ -233,7 +233,7 @@ export const siteConfig: SiteConfig = {
   siteUrl: normalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL),
   // Production indexing enabled unless explicitly set to "false"; preview deployments stay noindex
   allowSearchIndexing: process.env.NEXT_PUBLIC_ALLOW_INDEXING !== 'false',
-  lastUpdated: '2026-11-27',
+  lastUpdated: '2026-12-12',
   eligibility: {
     independentPracticeConfirmed: false,
     registrationConfirmed: false,

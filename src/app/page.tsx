@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
+import { BookOpen } from 'lucide-react';
 import { buildWhatsAppUrl, siteConfig } from '@/config/site';
 import {
   getEnquiryIntegrationStatus,
   getWeb3FormsAccessKey,
   isComingSoonMode,
 } from '@/lib/env';
-import { createPageMetadata } from '@/lib/seo';
+import { buildSpiritualOfferingsJsonLd, createPageMetadata } from '@/lib/seo';
 import type { FaqItem } from '@/types/site';
 import { ComingSoonView } from '@/components/sections/ComingSoonView';
 import { FaqAccordion } from '@/components/sections/FaqAccordion';
@@ -63,13 +64,14 @@ const CORE_PILLARS = [
     id: 'holistic-wellness',
     number: '04',
     iconId: 'personal-growth',
-    scopeBadge: 'Complementary & Belief-Based',
-    title: 'Spiritual & Holistic Offerings',
+    scopeBadge: 'Spiritual & Holistic Guidance',
+    title: 'Akashic Records & Holistic Offerings',
     summary:
-      'Traditional reflective modalities including Pranic healing, Vastu consultation, Crystal guidance, Numerology, Astrology, Palm reading, and Face reading.',
-    topics: 'Pranic Healing · Vastu · Crystals · Astrology & Numerology',
+      'Spiritual guidance led by Akashic Records Reading alongside Pranic healing, Vastu consultation, Crystal guidance, Numerology, Astrology, Palm reading, and Face reading.',
+    topics:
+      'Akashic Records Reading · Pranic Healing · Vastu · Astrology & Numerology',
     href: '#other-services',
-    ctaLabel: 'Explore Expandable Guide',
+    ctaLabel: 'Explore Offerings',
     eventName: undefined,
   },
 ];
@@ -182,10 +184,16 @@ const GENERAL_FAQS: FaqItem[] = [
       'Not yet. Psychotherapy, child psychology assessments, diagnosis, and clinical treatment remain draft offerings until Diya’s postgraduate qualifications, formal eligibility, and supervision are verified.',
   },
   {
-    id: 'holistic-scope',
-    question: 'What does holistic wellness include here?',
+    id: 'akashic-records-faq',
+    question: 'What is Akashic Records Reading and how is it approached?',
     answer:
-      'Pranic healing, Vastu consultation, crystal guidance, numerology, astrology, palm reading, and face reading are presented on this page strictly as complementary or belief-based traditions — never as cures or treatments for medical or mental health conditions.',
+      'Akashic Records Reading is offered as a contemplative spiritual practice for self-reflection, personal exploration, and spiritual guidance. Offered for Akashic Records Reading enquiries in Amritsar and general availability questions online, sessions encourage grounded introspection without supernatural guarantees, medical promises, or overlap with clinical psychology.',
+  },
+  {
+    id: 'holistic-scope',
+    question: 'What do spiritual guidance and holistic wellness include here?',
+    answer:
+      'Akashic Records Reading, Pranic healing, Vastu consultation, crystal guidance, numerology, astrology, palm reading, and face reading are presented here strictly as spiritual or complementary belief-based traditions — never as cures or treatments for medical or mental health conditions.',
   },
   {
     id: 'how-to-contact',
@@ -226,9 +234,20 @@ export default function HomePage() {
   const hasInstagram =
     siteConfig.features.instagram && Boolean(siteConfig.socials.instagram);
 
+  const spiritualOfferingsJsonLd = buildSpiritualOfferingsJsonLd();
+
   return (
     <>
       <EditorialRevealSetup />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(spiritualOfferingsJsonLd).replace(
+            /</g,
+            '\\u003c'
+          ),
+        }}
+      />
 
       {/* 1. Editorial Arch Hero */}
       <section
@@ -767,17 +786,75 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div data-reveal="">
-            <p className="editorial-label mb-3 text-[var(--em)]">
-              Expand Any Complementary Discipline
-            </p>
-            <OtherOfferingsAccordion />
-            <p className="mt-5 text-[0.82rem] text-[var(--mute)]">
-              All complementary practices (Pranic healing, Vastu consultation,
-              Crystal guidance, Numerology, Astrology, Palm reading, and Face
-              reading) are belief-based traditions and never claim to diagnose,
-              prevent, treat, or cure any health condition.
-            </p>
+          <div className="space-y-8" data-reveal="">
+            {/* Confirmed Featured Spiritual Guidance Card: Akashic Records Reading */}
+            <article
+              id="akashic-records-reading"
+              aria-labelledby="akashic-records-heading"
+              className="scroll-mt-28 border border-[var(--line)] bg-[var(--bg)] p-6 sm:p-7"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <span className="editorial-label text-[0.64rem] text-[var(--em)]">
+                    Confirmed Offering &bull; Spiritual Guidance in Amritsar
+                  </span>
+                  <h3
+                    id="akashic-records-heading"
+                    className="font-editorial-serif mt-2 text-[clamp(1.65rem,2.8vw,2.15rem)] font-medium text-[var(--ink)]"
+                  >
+                    Akashic Records <em className="editorial-em">Reading</em>
+                  </h3>
+                </div>
+                <div
+                  aria-hidden="true"
+                  className="grid h-11 w-11 shrink-0 place-items-center border border-[var(--line)] bg-[var(--bg2)] text-[var(--em)]"
+                >
+                  <BookOpen className="h-5 w-5" strokeWidth={1.6} />
+                </div>
+              </div>
+
+              <p className="mt-4 text-[0.95rem] leading-[1.68] text-[var(--mute)]">
+                A contemplative spiritual practice dedicated to self-reflection,
+                personal exploration, and soulful spiritual guidance. Approached
+                as an unhurried space for Akashic Records guidance in Amritsar —
+                with enquiries open to check upcoming online Akashic Records
+                Reading availability — sessions centre on thoughtful personal
+                clarity rather than rigid predictions.
+              </p>
+
+              <p className="mt-3 text-[0.83rem] leading-[1.6] text-[var(--ink)]/85">
+                <strong className="font-semibold">Clear Distinction:</strong>{' '}
+                Akashic Records Reading is a spiritual reflection practice and
+                remains completely separate from academic psychology education
+                or clinical mental health care. Exact session formats and
+                timings are shared directly upon enquiry.
+              </p>
+
+              <div className="mt-6 flex flex-wrap items-center gap-4">
+                <TrackedLink
+                  href="/contact"
+                  eventName="contact_cta_click"
+                  eventParams={{ source_section: 'akashic_records_card' }}
+                  className="editorial-btn"
+                >
+                  Enquire About Akashic Records &rarr;
+                </TrackedLink>
+              </div>
+            </article>
+
+            <div>
+              <p className="editorial-label mb-3 text-[var(--em)]">
+                Expand Complementary Disciplines
+              </p>
+              <OtherOfferingsAccordion />
+              <p className="mt-5 text-[0.82rem] text-[var(--mute)]">
+                Akashic Records Reading and all complementary practices (Pranic
+                healing, Vastu consultation, Crystal guidance, Numerology,
+                Astrology, Palm reading, and Face reading) are belief-based
+                spiritual traditions and never claim to diagnose, prevent,
+                treat, or cure any medical or mental health condition.
+              </p>
+            </div>
           </div>
         </div>
       </section>

@@ -97,10 +97,66 @@ export function buildPersonJsonLd() {
       '@type': 'CollegeOrUniversity',
       name: 'Guru Nanak Dev University (GNDU), Amritsar',
     },
+    knowsAbout: [
+      'Psychology education',
+      'Emotional awareness',
+      'Mental well-being literacy',
+      'Tarot card reading',
+      'Akashic Records Reading',
+    ],
     ...(siteConfig.profilePhoto.src
       ? { image: getCanonicalUrl(siteConfig.profilePhoto.src) }
       : {}),
     ...(verifiedSocials.length > 0 ? { sameAs: verifiedSocials } : {}),
+  };
+}
+
+export function buildSpiritualOfferingsJsonLd() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Reflective & Spiritual Guidance Offerings — Diya Arora',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        item: {
+          '@type': 'Service',
+          name: 'Tarot Card Reading',
+          serviceType: 'Spiritual and reflective guidance',
+          description:
+            'Reflective tarot card reading in Amritsar and across India for relationship clarity, career direction, and personal reflection.',
+          url: getCanonicalUrl('/tarot-card-reading'),
+          areaServed: [
+            { '@type': 'City', name: 'Amritsar' },
+            { '@type': 'Country', name: 'India' },
+          ],
+          provider: {
+            '@type': 'Person',
+            name: siteConfig.name,
+            url: getCanonicalUrl('/'),
+          },
+        },
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        item: {
+          '@type': 'Service',
+          name: 'Akashic Records Reading',
+          serviceType: 'Spiritual guidance and reflective exploration',
+          description:
+            'Akashic Records Reading and Akashic Records guidance in Amritsar offered as a contemplative spiritual practice for self-reflection and personal exploration.',
+          url: getCanonicalUrl('/#akashic-records-reading'),
+          areaServed: [{ '@type': 'City', name: 'Amritsar' }],
+          provider: {
+            '@type': 'Person',
+            name: siteConfig.name,
+            url: getCanonicalUrl('/'),
+          },
+        },
+      },
+    ],
   };
 }
 

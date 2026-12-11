@@ -348,9 +348,9 @@ export default function TarotCardReadingPage() {
                 Interested in Tarot or Other Spiritual Offerings?
               </p>
               <p className="mt-2 max-w-[54ch] text-[0.96rem] text-[var(--mute)]">
-                Reach out with a general availability enquiry, or view
-                astrology, numerology, crystal guidance, vastu, and pranic
-                healing summaries on the homepage.
+                Reach out with a general availability enquiry, or explore
+                Akashic Records Reading, astrology, numerology, crystal
+                guidance, vastu, and pranic healing on the homepage.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
