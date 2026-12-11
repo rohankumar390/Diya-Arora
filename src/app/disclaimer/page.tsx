@@ -77,10 +77,10 @@ export default function DisclaimerPage() {
             <p className="mt-3">
               Viewing this website or submitting a general enquiry via the{' '}
               <Link
-                href="/#contact"
+                href="/contact"
                 className="underline decoration-[var(--line)] underline-offset-4"
               >
-                Contact section
+                Contact page
               </Link>{' '}
               does not establish a therapeutic, clinical, or professional
               practitioner&ndash;client relationship.

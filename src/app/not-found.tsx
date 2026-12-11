@@ -18,7 +18,7 @@ export default function NotFound() {
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Return Home</span>
         </Link>
-        <Link href="/#contact" className="editorial-btn editorial-btn-ghost">
+        <Link href="/contact" className="editorial-btn editorial-btn-ghost">
           Get in Touch
         </Link>
       </div>

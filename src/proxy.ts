@@ -52,7 +52,6 @@ function blockedAssetResponse() {
 
 const UNPUBLISHED_PHASE1_EXACT_REDIRECTS: Record<string, string> = {
   '/about': '/#about',
-  '/contact': '/#contact',
   '/services': '/#expertise',
   '/life-counselling': '/#other-services',
   '/relationship-coaching': '/#other-services',

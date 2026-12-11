@@ -332,7 +332,7 @@ export default function HomePage() {
               </h2>
             </div>
             <p className="max-w-[42ch] text-[var(--mute)]" data-reveal="">
-              A focused three-page website structure keeping psychology literacy
+              A focused four-page website structure keeping psychology literacy
               separate from non-clinical life reflection, tarot reading, and
               traditional holistic practices.
             </p>
@@ -692,7 +692,7 @@ export default function HomePage() {
                 Explore Well-being Hub
               </TrackedLink>
               <TrackedLink
-                href="#contact"
+                href="/contact"
                 eventName="contact_cta_click"
                 eventParams={{ source_section: 'about_cta' }}
                 className="editorial-btn editorial-btn-ghost"
@@ -759,7 +759,7 @@ export default function HomePage() {
 
             <div className="mt-7 flex flex-wrap gap-3">
               <TrackedLink
-                href="#contact"
+                href="/contact"
                 eventName="contact_cta_click"
                 eventParams={{ source_section: 'other_services' }}
                 className="editorial-btn editorial-btn-ghost"
@@ -835,6 +835,14 @@ export default function HomePage() {
             </p>
 
             <div className="mt-8 flex flex-wrap gap-2.5" data-reveal="">
+              <TrackedLink
+                href="/contact"
+                eventName="contact_cta_click"
+                eventParams={{ source_section: 'home_contact_section' }}
+                className="rounded-full border border-dashed border-[var(--line)] px-4 py-2 text-[0.8rem] text-[var(--mute)] transition-colors hover:border-[var(--ink)] hover:text-[var(--ink)]"
+              >
+                Dedicated Contact Page &rarr;
+              </TrackedLink>
               {siteConfig.contact.email && (
                 <a
                   href={`mailto:${siteConfig.contact.email}`}

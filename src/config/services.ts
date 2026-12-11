@@ -142,7 +142,7 @@ export const SERVICE_PAGES: Record<string, ServicePageConfig> = {
       'Educational overview of psychotherapy, ethical scope of practice, and how to seek qualified mental health care. Draft overview pending practitioner eligibility review.',
     approvalStatus: 'draft-educational',
     indexable: false,
-    enquiryCategory: 'Psychology and emotional well-being enquiry',
+    enquiryCategory: 'Emotional well-being enquiry',
     scopeDisclosure:
       'Psychotherapy is NOT currently offered as an independent clinical service on this website. Diya Arora is currently pursuing her Master’s degree in Psychology and does not advertise licensed psychotherapy, diagnosis, or clinical treatment.',
     whatItExplores: [
@@ -199,7 +199,7 @@ export const SERVICE_PAGES: Record<string, ServicePageConfig> = {
       'Explore emotional regulation, self-esteem, and everyday emotional well-being from a grounded psychological education perspective.',
     approvalStatus: 'draft-educational',
     indexable: false,
-    enquiryCategory: 'Psychology and emotional well-being enquiry',
+    enquiryCategory: 'Emotional well-being enquiry',
     scopeDisclosure:
       'Shared for emotional literacy, self-understanding, and general educational dialogue — not as clinical treatment or psychotherapy.',
     whatItExplores: [
@@ -246,7 +246,7 @@ export const SERVICE_PAGES: Record<string, ServicePageConfig> = {
       'Educational perspectives on child emotional development and family understanding. Child clinical services remain unconfirmed and are not currently advertised.',
     approvalStatus: 'draft-educational',
     indexable: false,
-    enquiryCategory: 'Child psychology enquiry',
+    enquiryCategory: 'General enquiry',
     scopeDisclosure:
       'Child psychology assessment, clinical child counselling, or developmental diagnosis are NOT currently offered on this website. Please do not submit children’s medical records or sensitive personal histories through the contact form.',
     whatItExplores: [

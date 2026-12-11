@@ -29,7 +29,7 @@ function subscribeToNarrowViewport(callback: () => void): () => void {
   if (typeof window === 'undefined' || !window.matchMedia) {
     return () => {};
   }
-  const mq = window.matchMedia('(max-width: 380px)');
+  const mq = window.matchMedia('(max-width: 400px)');
   mq.addEventListener('change', callback);
   return () => mq.removeEventListener('change', callback);
 }
@@ -38,7 +38,7 @@ function getIsNarrowViewport(): boolean {
   if (typeof window === 'undefined' || !window.matchMedia) {
     return false;
   }
-  return window.matchMedia('(max-width: 380px)').matches;
+  return window.matchMedia('(max-width: 400px)').matches;
 }
 
 interface EnquiryFormProps {
@@ -168,7 +168,9 @@ export function EnquiryForm({
           email: values.email,
           phone: values.phone || 'Not provided',
           category: values.category,
-          message: values.message,
+          message:
+            values.message ||
+            'Topic enquiry submitted without additional message.',
           botcheck: false,
           'h-captcha-response': values.hCaptchaToken,
         }),
@@ -428,7 +430,7 @@ export function EnquiryForm({
               htmlFor="category"
               className="block text-[0.78rem] font-semibold tracking-[0.12em] text-[var(--mute)] uppercase"
             >
-              Enquiry Category <span aria-hidden="true">*</span>
+              Service / Enquiry Topic <span aria-hidden="true">*</span>
             </label>
             <select
               id="category"
@@ -465,13 +467,15 @@ export function EnquiryForm({
             htmlFor="message"
             className="block text-[0.78rem] font-semibold tracking-[0.12em] text-[var(--mute)] uppercase"
           >
-            General Enquiry <span aria-hidden="true">*</span>
+            General Message{' '}
+            <span className="font-normal tracking-normal normal-case">
+              (Optional)
+            </span>
           </label>
           <textarea
             id="message"
             rows={4}
             maxLength={2000}
-            aria-required="true"
             aria-invalid={Boolean(errors.message)}
             aria-describedby={
               errors.message ? 'message-error message-hint' : 'message-hint'
@@ -483,13 +487,14 @@ export function EnquiryForm({
                 ? 'border-red-700 focus:border-red-700 dark:border-red-400'
                 : 'border-[var(--ink)] focus:border-[var(--em)] focus:shadow-[0_1px_0_var(--em)]'
             )}
-            placeholder="Share a brief note regarding your general enquiry or collaboration idea..."
+            placeholder="Share a brief general note if helpful — optional..."
           />
           <p
             id="message-hint"
             className="mt-1.5 text-[0.8rem] text-[var(--mute)]"
           >
-            Up to 2,000 characters. Keep enquiries general and non-clinical.
+            Optional (10&ndash;2,000 characters if filled). Keep enquiries
+            general and non-clinical.
           </p>
           {errors.message && (
             <p
@@ -545,7 +550,7 @@ export function EnquiryForm({
         </div>
 
         {canSubmit && mounted && shouldLoadCaptcha && (
-          <div className="max-w-full overflow-x-hidden pt-1">
+          <div className="max-w-full min-w-0 overflow-hidden pt-1">
             <LazyHCaptcha
               key={isNarrowViewport ? 'compact' : 'normal'}
               sitekey={hCaptchaSiteKey}

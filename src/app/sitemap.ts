@@ -25,6 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '', changeFrequency: 'monthly', priority: 1 },
     { path: '/mental-wellbeing', changeFrequency: 'monthly', priority: 0.9 },
     { path: '/tarot-card-reading', changeFrequency: 'monthly', priority: 0.9 },
+    { path: '/contact', changeFrequency: 'monthly', priority: 0.8 },
     { path: '/privacy-policy', changeFrequency: 'yearly', priority: 0.3 },
     { path: '/disclaimer', changeFrequency: 'yearly', priority: 0.3 },
   ];

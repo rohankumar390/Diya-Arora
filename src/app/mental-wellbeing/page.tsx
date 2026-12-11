@@ -398,7 +398,7 @@ export default function MentalWellbeingPage() {
 
               <div className="flex flex-wrap gap-3 pt-2">
                 <TrackedLink
-                  href="/#contact"
+                  href="/contact"
                   eventName="contact_cta_click"
                   eventParams={{ source_section: 'mental_wellbeing_page' }}
                   className="editorial-btn"

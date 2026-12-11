@@ -105,6 +105,7 @@ test('Full Website mode builds canonical bulk payload and deduplicates URLs', ()
       'https://www.diyaarora.com/mental-wellbeing',
       'https://www.diyaarora.com/mental-wellbeing/',
       '/tarot-card-reading',
+      '/contact',
       '/privacy-policy',
       '/disclaimer',
     ],
@@ -164,6 +165,7 @@ test('resolveChangedUrlsFromFiles avoids redundant submissions for docs, tests, 
       [
         'src/app/mental-wellbeing/page.tsx',
         'src/app/tarot-card-reading/page.tsx',
+        'src/app/contact/page.tsx',
         'src/app/about/page.tsx',
       ],
       {
@@ -173,6 +175,7 @@ test('resolveChangedUrlsFromFiles avoids redundant submissions for docs, tests, 
     [
       'https://www.diyaarora.com/mental-wellbeing',
       'https://www.diyaarora.com/tarot-card-reading',
+      'https://www.diyaarora.com/contact',
     ]
   );
 

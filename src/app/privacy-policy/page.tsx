@@ -153,12 +153,12 @@ export default function PrivacyPolicyPage() {
               ) : (
                 <>
                   Verified direct contact email details will be published here
-                  and in the{' '}
+                  and on the{' '}
                   <Link
-                    href="/#contact"
+                    href="/contact"
                     className="underline decoration-[var(--line)] underline-offset-4"
                   >
-                    Contact section
+                    Contact page
                   </Link>{' '}
                   once confirmed by the website owner.
                 </>

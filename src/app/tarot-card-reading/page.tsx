@@ -157,7 +157,7 @@ export default function TarotCardReadingPage() {
               data-reveal=""
             >
               <TrackedLink
-                href="/#contact"
+                href="/contact"
                 eventName="tarot_enquiry_click"
                 eventParams={{ source_section: 'tarot_hero' }}
                 className="editorial-btn border-[var(--on-deep)] bg-[var(--on-deep)] text-[var(--deep)] hover:bg-transparent hover:text-[var(--on-deep)]"
@@ -355,7 +355,7 @@ export default function TarotCardReadingPage() {
             </div>
             <div className="flex flex-wrap gap-3">
               <TrackedLink
-                href="/#contact"
+                href="/contact"
                 eventName="tarot_enquiry_click"
                 eventParams={{ source_section: 'tarot_cta_band' }}
                 className="editorial-btn"

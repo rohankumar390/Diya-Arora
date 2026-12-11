@@ -268,6 +268,12 @@ if (IS_COMING_SOON) {
         h1Text: 'Discover a New Perspective Through Tarot.',
       },
       {
+        path: '/contact',
+        expectedTitle:
+          'Contact Diya Arora — General Enquiries & Reflective Guidance',
+        h1Text: 'Let’s start a conversation.',
+      },
+      {
         path: '/privacy-policy',
         expectedTitle: 'Privacy Policy — Diya Arora',
         h1Text: 'Privacy Policy',
@@ -356,10 +362,10 @@ if (IS_COMING_SOON) {
       expect(sitemapBody).toContain(
         'https://www.diyaarora.com/tarot-card-reading'
       );
+      expect(sitemapBody).toContain('https://www.diyaarora.com/contact');
       expect(sitemapBody).toContain('https://www.diyaarora.com/privacy-policy');
       expect(sitemapBody).toContain('https://www.diyaarora.com/disclaimer');
       expect(sitemapBody).not.toContain('https://www.diyaarora.com/about');
-      expect(sitemapBody).not.toContain('https://www.diyaarora.com/contact');
 
       const robotsRes = await request.get('/robots.txt');
       expect(robotsRes.status()).toBe(200);
@@ -468,7 +474,7 @@ if (IS_COMING_SOON) {
 
   test.describe('Responsive layout across required widths', () => {
     for (const width of VIEWPORT_WIDTHS) {
-      test(`no horizontal overflow at ${width}px on core 3 pages`, async ({
+      test(`no horizontal overflow at ${width}px on core 4 pages`, async ({
         page,
       }) => {
         await page.setViewportSize({ width, height: 844 });
@@ -477,6 +483,7 @@ if (IS_COMING_SOON) {
           '/',
           '/mental-wellbeing',
           '/tarot-card-reading',
+          '/contact',
         ]) {
           await page.goto(routePath, { waitUntil: 'networkidle' });
           const hasOverflow = await page.evaluate(
@@ -546,11 +553,15 @@ if (IS_COMING_SOON) {
       await expect(drawerBrand.locator('img').nth(1)).toBeVisible();
     });
 
-    test('mobile navigation toggles cleanly and closes on Escape', async ({
+    test('mobile navigation toggles cleanly, stays visible while scrolling, and closes on Escape', async ({
       page,
     }) => {
       await page.setViewportSize({ width: 375, height: 812 });
-      await page.goto('/');
+      await page.goto('/', { waitUntil: 'networkidle' });
+
+      // Scroll page first so sticky header activates backdrop-blur-md before opening drawer
+      await page.evaluate(() => window.scrollTo(0, 600));
+      await page.waitForTimeout(150);
 
       const menuButton = page.getByRole('button', {
         name: /open navigation menu/i,
@@ -561,8 +572,26 @@ if (IS_COMING_SOON) {
       const drawer = page.locator('#mobile-navigation-drawer');
       await expect(drawer).toBeVisible();
 
+      // Verify scroll lock & drawer remains fixed inside full viewport without clipping when scrolling
+      const beforeBox = await drawer.boundingBox();
+      expect(beforeBox).not.toBeNull();
+      expect(beforeBox!.height).toBeGreaterThan(700);
+      expect(await page.evaluate(() => document.body.style.overflow)).toBe(
+        'hidden'
+      );
+
+      await page.mouse.wheel(0, 400);
+      await page.waitForTimeout(150);
+      await expect(drawer).toBeVisible();
+      const afterBox = await drawer.boundingBox();
+      expect(afterBox).not.toBeNull();
+      expect(afterBox!.height).toBeGreaterThan(700);
+
       await page.keyboard.press('Escape');
       await expect(drawer).toBeHidden();
+      expect(await page.evaluate(() => document.body.style.overflow)).not.toBe(
+        'hidden'
+      );
     });
 
     test('dark mode toggle switches theme and persists across reload', async ({
@@ -614,13 +643,12 @@ if (IS_COMING_SOON) {
       await expect(firstQuestion).toHaveAttribute('aria-expanded', 'false');
     });
 
-    test('redirects unpublished Phase 2 and standalone pages while indexing only the 3-page launch architecture', async ({
+    test('redirects unpublished Phase 2 and legacy standalone /about while indexing only the 4-page launch architecture', async ({
       request,
     }) => {
       const sitemapBody = await (await request.get('/sitemap.xml')).text();
       for (const excludedPath of [
         '/about',
-        '/contact',
         '/services',
         '/psychology',
         '/psychology/psychotherapy',
@@ -691,7 +719,7 @@ if (IS_COMING_SOON) {
         });
       });
 
-      await page.goto('/#contact', { waitUntil: 'networkidle' });
+      await page.goto('/contact', { waitUntil: 'networkidle' });
 
       const offlineBanner = page.getByText(
         /Enquiry form submissions are not yet active/i
@@ -709,6 +737,32 @@ if (IS_COMING_SOON) {
         });
         await expect(submitButton).toBeEnabled();
       }
+
+      // Verify approved 12 options and exclusion of clinical child psychology / psychotherapy
+      const optionTexts = await page
+        .locator('#category option')
+        .allInnerTexts();
+      expect(optionTexts).toContain('Emotional well-being enquiry');
+      expect(optionTexts).toContain('Tarot card reading');
+      expect(optionTexts).toContain('General enquiry');
+      expect(optionTexts).not.toContain('Child psychology enquiry');
+
+      // Verify optional message accepts empty state cleanly and validates email
+      const messageInput = page.getByLabel(/General Message/i);
+      await messageInput.fill('short');
+      await messageInput.blur();
+      await expect(
+        page.getByText(
+          /please include at least 10 characters or leave it blank/i
+        )
+      ).toBeVisible();
+      await messageInput.fill('');
+      await messageInput.blur();
+      await expect(
+        page.getByText(
+          /please include at least 10 characters or leave it blank/i
+        )
+      ).toBeHidden();
 
       const emailInput = page.getByLabel(/Email Address/i);
       await emailInput.fill('not-an-email');
@@ -754,7 +808,7 @@ if (IS_COMING_SOON) {
     test('capture required light and dark mode screenshots', async ({
       page,
     }) => {
-      test.setTimeout(120000);
+      test.setTimeout(150000);
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.emulateMedia({ colorScheme: 'light' });
       await page.goto('/', { waitUntil: 'load' });
@@ -800,7 +854,21 @@ if (IS_COMING_SOON) {
         fullPage: true,
       });
 
+      await page.goto('/contact', { waitUntil: 'networkidle' });
+      await scrollToRevealAll(page);
+      await page.screenshot({
+        path: path.join(ARTIFACTS_DIR, 'contact-page.png'),
+        fullPage: true,
+      });
+
       await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto('/contact', { waitUntil: 'networkidle' });
+      await scrollToRevealAll(page);
+      await page.screenshot({
+        path: path.join(ARTIFACTS_DIR, 'mobile-contact-page.png'),
+        fullPage: true,
+      });
+
       await page.goto('/mental-wellbeing', { waitUntil: 'networkidle' });
       await scrollToRevealAll(page);
       await page.screenshot({

@@ -167,12 +167,12 @@ export function SiteFooter() {
             <ul className="grid gap-1.5 text-[0.93rem]">
               <li>
                 <TrackedLink
-                  href="/#contact"
+                  href="/contact"
                   eventName="contact_cta_click"
                   eventParams={{ source_section: 'footer_connect' }}
                   className="inline-block py-0.5 text-[var(--ink)] transition-colors hover:text-[var(--em)]"
                 >
-                  Get in Touch
+                  Contact
                 </TrackedLink>
               </li>
               <li>

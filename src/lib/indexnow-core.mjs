@@ -12,6 +12,7 @@ export const FULL_SITE_PUBLIC_PATHS = Object.freeze([
   '/',
   '/mental-wellbeing',
   '/tarot-card-reading',
+  '/contact',
   '/privacy-policy',
   '/disclaimer',
 ]);
@@ -311,11 +312,16 @@ export function resolveChangedUrlsFromFiles(
       file === 'src/app/page.tsx' ||
       file === 'src/components/sections/FaqAccordion.tsx' ||
       file === 'src/components/sections/OtherOfferingsAccordion.tsx' ||
-      file === 'src/components/ui/PortraitFrame.tsx' ||
-      file === 'src/components/forms/EnquiryForm.tsx' ||
-      file === 'src/lib/validation.ts'
+      file === 'src/components/ui/PortraitFrame.tsx'
     ) {
       affected.add(INDEXNOW_HOMEPAGE_URL);
+    } else if (
+      file === 'src/app/contact/page.tsx' ||
+      file === 'src/components/forms/EnquiryForm.tsx' ||
+      file === 'src/components/forms/LazyHCaptcha.tsx' ||
+      file === 'src/lib/validation.ts'
+    ) {
+      affected.add(`${INDEXNOW_HOMEPAGE_URL}/contact`);
     } else if (
       file === 'src/app/mental-wellbeing/page.tsx' ||
       file === 'src/config/hubs.ts'

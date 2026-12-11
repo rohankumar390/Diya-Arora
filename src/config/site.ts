@@ -221,7 +221,9 @@ export const siteConfig: SiteConfig = {
     state: 'Punjab',
     country: 'India',
     publicAddress: null, // Keep null until a suitable public contact location is verified
+    googleMapsEmbedUrl: null, // Keep null until public office location and embed URL are verified
     enquiryTimings: null, // e.g. 'Monday to Friday, 10:00 AM – 6:00 PM IST' once confirmed
+    consultationModesSummary: null, // e.g. 'Online (India) & Amritsar in-person sessions' once confirmed
   },
   socials: {
     instagram: null,

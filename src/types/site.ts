@@ -78,7 +78,9 @@ export interface ContactConfig {
   state: string;
   country: string;
   publicAddress: string | null;
+  googleMapsEmbedUrl: string | null;
   enquiryTimings: string | null;
+  consultationModesSummary: string | null;
 }
 
 export interface ProfessionalEligibilityConfig {

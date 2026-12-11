@@ -32,7 +32,7 @@ export function buildContentSecurityPolicy({
     "img-src 'self' data: blob: https://*.hcaptcha.com https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com",
     "font-src 'self'",
     `connect-src ${connectSrc}`,
-    'frame-src https://hcaptcha.com https://*.hcaptcha.com',
+    'frame-src https://hcaptcha.com https://*.hcaptcha.com https://www.google.com',
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

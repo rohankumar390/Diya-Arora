@@ -1,11 +1,9 @@
 import { z } from 'zod';
 
 export const ENQUIRY_CATEGORIES = [
-  'General enquiry',
-  'Psychology and emotional well-being enquiry',
+  'Emotional well-being enquiry',
   'Life counselling',
   'Relationship coaching',
-  'Child psychology enquiry',
   'Tarot card reading',
   'Astrology',
   'Numerology',
@@ -14,6 +12,7 @@ export const ENQUIRY_CATEGORIES = [
   'Pranic healing',
   'Vastu consultation',
   'Crystal guidance',
+  'General enquiry',
 ] as const;
 
 export type EnquiryCategory = (typeof ENQUIRY_CATEGORIES)[number];
@@ -45,13 +44,18 @@ export const enquirySchema = z.object({
     .optional()
     .default(''),
   category: z.enum(ENQUIRY_CATEGORIES, {
-    message: 'Please select an enquiry category.',
+    message: 'Please select an enquiry topic.',
   }),
   message: z
     .string()
     .trim()
-    .min(10, 'Please include a short message (at least 10 characters).')
-    .max(2000, 'Message must be 2000 characters or fewer.'),
+    .max(2000, 'Message must be 2000 characters or fewer.')
+    .refine(
+      (val) => val === '' || val.length >= 10,
+      'If adding a message, please include at least 10 characters or leave it blank.'
+    )
+    .optional()
+    .default(''),
   privacyAccepted: z.boolean().refine((val) => val === true, {
     message:
       'Please acknowledge the privacy notice and confirm no sensitive health records are included.',
