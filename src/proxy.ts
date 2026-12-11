@@ -12,6 +12,7 @@ const ALLOWED_COMING_SOON_PATHS = new Set([
   '/favicon.ico',
   '/images/logo.png',
   '/images/logo-dark.png',
+  '/191a074878eb4976950b2bf5b7e92439.txt',
 ]);
 
 const ALLOWED_COMING_SOON_PREFIXES = ['/_next/static/', '/icons/'];

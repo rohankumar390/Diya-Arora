@@ -1,0 +1,71 @@
+name: IndexNow Post-Deploy Submission
+
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Run without sending requests to api.indexnow.org'
+        required: true
+        type: boolean
+        default: true
+      urls:
+        description: 'Optional comma-separated production URLs (leave empty to use live sitemap.xml)'
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow-production-submit
+  cancel-in-progress: false
+
+jobs:
+  submit-indexnow:
+    name: Submit updated production URLs to IndexNow
+    runs-on: ubuntu-latest
+    if: >-
+      (github.event_name == 'deployment_status' &&
+       github.event.deployment_status.state == 'success' &&
+       github.event.deployment.environment == 'Production') ||
+      github.event_name == 'workflow_dispatch'
+
+    steps:
+      - name: Checkout deployed commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'deployment_status' && github.event.deployment.sha || github.sha }}
+          fetch-depth: 2
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Submit changed public URLs after Vercel Production deployment
+        if: github.event_name == 'deployment_status'
+        env:
+          DEPLOYED_SHA: ${{ github.event.deployment.sha }}
+        run: |
+          node scripts/indexnow-submit.mjs --from-git-diff --diff-head "$DEPLOYED_SHA"
+
+      - name: Manual IndexNow submission
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          INPUT_URLS: ${{ inputs.urls }}
+        run: |
+          ARGS=""
+          if [ "$INPUT_DRY_RUN" = "true" ]; then
+            ARGS="$ARGS --dry-run"
+          else
+            ARGS="$ARGS --verify"
+          fi
+          if [ -n "$INPUT_URLS" ]; then
+            ARGS="$ARGS --urls $INPUT_URLS"
+          else
+            ARGS="$ARGS --from-sitemap"
+          fi
+          node scripts/indexnow-submit.mjs $ARGS

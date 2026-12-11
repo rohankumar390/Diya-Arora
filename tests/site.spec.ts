@@ -161,10 +161,21 @@ if (IS_COMING_SOON) {
         '/icons/apple-touch-icon.png',
         '/manifest.webmanifest',
         '/opengraph-image',
+        '/191a074878eb4976950b2bf5b7e92439.txt',
       ]) {
         const res = await request.get(asset);
         expect(res.status(), `Expected 200 for ${asset}`).toBe(200);
       }
+
+      const indexNowKeyRes = await request.get(
+        '/191a074878eb4976950b2bf5b7e92439.txt'
+      );
+      expect(indexNowKeyRes.status()).toBe(200);
+      expect(indexNowKeyRes.headers()['content-type']).toContain('text/plain');
+      expect(await indexNowKeyRes.text()).toBe(
+        '191a074878eb4976950b2bf5b7e92439'
+      );
+      expect(robotsBody).not.toContain('191a074878eb4976950b2bf5b7e92439');
     });
 
     for (const width of VIEWPORT_WIDTHS) {
@@ -370,6 +381,14 @@ if (IS_COMING_SOON) {
 
       const profileWebp = await request.get('/images/diya-arora-profile.webp');
       expect(profileWebp.status()).toBe(200);
+
+      const indexNowKeyRes = await request.get(
+        '/191a074878eb4976950b2bf5b7e92439.txt'
+      );
+      expect(indexNowKeyRes.status()).toBe(200);
+      expect(await indexNowKeyRes.text()).toBe(
+        '191a074878eb4976950b2bf5b7e92439'
+      );
     });
 
     test('contains valid Person and WebSite JSON-LD without medical claims', async ({

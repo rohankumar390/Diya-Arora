@@ -37,7 +37,6 @@ Configure these in the Vercel Project Settings (**Environment Variables**). Neve
 | `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` | Public (Optional)             | Web3Forms access key for general enquiry delivery                                                                                                          |
 | `NEXT_PUBLIC_HCAPTCHA_SITE_KEY`    | Public (Optional)             | Optional custom hCaptcha sitekey (defaults to Web3Forms free-tier sitekey)                                                                                 |
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID`    | Production (`G-E5WTC2DSE7`)   | Optional GA4 Measurement ID. Active only in production on `www.diyaarora.com` after explicit user consent. Disabled on localhost, dev, and preview builds. |
-| `NEXT_PUBLIC_GA_MEASUREMENT_ID`    | Production (`G-E5WTC2DSE7`)   | Optional GA4 Measurement ID. Active only in production on `www.diyaarora.com` after explicit user consent. Disabled on localhost, dev, and preview builds. |
 
 The application builds, renders, and serves all routes cleanly even when `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` is omitted.
 
@@ -76,3 +75,57 @@ The application builds, renders, and serves all routes cleanly even when `NEXT_P
    - Keep **Google Signals** and **Ads Personalization** disabled.
    - Under **Data Streams -> Enhanced Measurement**, disable **Form interactions** so enquiry form activity is never automatically captured (page-view measurement remains enabled for general navigation without duplicate hits).
    - Ensure no Google Ads linking or remarketing audiences are configured.
+
+---
+
+## 8. IndexNow Integration & Bing Webmaster Tools
+
+### Architecture
+
+- **Verification key file:** `public/191a074878eb4976950b2bf5b7e92439.txt` is served statically at `https://www.diyaarora.com/191a074878eb4976950b2bf5b7e92439.txt` and explicitly allowlisted in `src/proxy.ts` during Coming Soon mode.
+- **Core submission logic & server wrapper:** `src/lib/indexnow-core.mjs` and `src/lib/indexnow.ts` validate canonical `https://www.diyaarora.com` URLs, enforce Coming Soon / `NEXT_PUBLIC_ALLOW_INDEXING` guards, verify live production key and homepage indexability before transmitting, reject `localhost` / preview / API / private-photo URLs, and post JSON batches (`<= 10,000` URLs) to `https://api.indexnow.org/indexnow`.
+- **No public trigger endpoint:** No unauthenticated `/api/indexnow` route exists, preventing external abuse or repeated forced submissions.
+
+### Manual Submission Commands
+
+```bash
+# Dry run (validates URLs and prints payload without calling IndexNow)
+npm run indexnow:submit -- --dry-run
+
+# Submit active production URLs (in Coming Soon mode, submits https://www.diyaarora.com only)
+npm run indexnow:submit
+
+# Submit specific URLs or all URLs from live https://www.diyaarora.com/sitemap.xml
+npm run indexnow:submit -- --url https://www.diyaarora.com
+npm run indexnow:submit -- --from-sitemap
+
+# Submit intentionally removed public URLs after launching and later retiring a page
+npm run indexnow:submit -- --mode full --allow-deleted --url https://www.diyaarora.com/retired-page
+```
+
+### Automatic Post-Deployment Workflow
+
+- Configured in `.github/workflows/indexnow.yml` (`IndexNow Post-Deploy Submission`).
+- Triggers on `deployment_status` **only when `state == 'success'` and `environment == 'Production'`**, plus manual `workflow_dispatch` (which defaults to `dry_run: true`).
+- Verifies `https://www.diyaarora.com/191a074878eb4976950b2bf5b7e92439.txt`, live homepage indexability, and `https://www.diyaarora.com/sitemap.xml`, then inspects changed files on the deployed commit (`--from-git-diff`) and **skips submission when only documentation, tests, scripts, or unpublished pages changed**.
+- **Prerequisite:** Ensure GitHub Actions is enabled on the repository and Vercel's GitHub integration emits `deployment_status` events for Production deployments. No extra secret is required because IndexNow uses the public host-verified key file (`INDEXNOW_API_KEY` may optionally override the default key). Note: if you toggle `NEXT_PUBLIC_COMING_SOON=false` in Vercel without a code commit, trigger `workflow_dispatch` with `dry_run=false` (or run `npm run indexnow:submit -- --from-sitemap`) once the new deployment is live.
+
+### Production Verification Steps
+
+1. Confirm `https://www.diyaarora.com/191a074878eb4976950b2bf5b7e92439.txt` returns HTTP `200` with exact body `191a074878eb4976950b2bf5b7e92439`.
+2. Confirm `https://www.diyaarora.com/sitemap.xml` lists only active canonical URLs (`https://www.diyaarora.com` while Coming Soon is active).
+3. Run `npm run indexnow:submit -- --dry-run`, then `npm run indexnow:submit` once the key file is live on production, and confirm HTTP `200` or `202`.
+
+### HTTP Response Handling
+
+- **200 OK / 202 Accepted:** URLs accepted (`202` means key verification is queued by IndexNow).
+- **400 Bad Request:** Malformed JSON payload or invalid request parameters.
+- **403 Forbidden:** Key invalid or key file not reachable/matching at `https://www.diyaarora.com/191a074878eb4976950b2bf5b7e92439.txt`.
+- **422 Unprocessable Entity:** Submitted URL host does not match `www.diyaarora.com` or `keyLocation` host mismatch.
+- **429 Too Many Requests / 5xx:** Rate limited or temporary server error — safe to retry later without duplicating unchanged submissions.
+
+### Bing Webmaster Tools Verification
+
+1. Sign in to [Bing Webmaster Tools](https://www.bing.com/webmasters) and add `https://www.diyaarora.com`.
+2. Import from verified **Google Search Console** (fastest) or verify ownership via DNS/CNAME/XML file.
+3. Submit `https://www.diyaarora.com/sitemap.xml` under **Sitemaps** and monitor the **IndexNow** report tab after submissions to confirm received URLs.

@@ -11,6 +11,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "readiness": "node scripts/content-readiness.mjs",
+    "indexnow:submit": "node scripts/indexnow-submit.mjs",
+    "test:indexnow": "node --test tests/indexnow.test.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
