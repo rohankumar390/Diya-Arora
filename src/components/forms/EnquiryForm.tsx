@@ -81,13 +81,6 @@ function validateSubmissionTimingAndRate(
   interactionStartedAt: number | null
 ): string | null {
   const now = Date.now();
-  if (
-    interactionStartedAt === null ||
-    now - interactionStartedAt < MIN_INTERACTION_MS
-  ) {
-    return 'Please complete the form fields directly before submitting your enquiry.';
-  }
-
   const rateState = readRateLimitState(now);
   if (
     rateState.lastFingerprint === fingerprint &&
@@ -99,6 +92,13 @@ function validateSubmissionTimingAndRate(
 
   if (rateState.timestamps.length >= MAX_SUBMISSIONS_PER_WINDOW) {
     return 'Several enquiries were sent from this session recently. Please wait a few minutes before sending another.';
+  }
+
+  if (
+    interactionStartedAt === null ||
+    now - interactionStartedAt < MIN_INTERACTION_MS
+  ) {
+    return 'Please complete the form fields directly before submitting your enquiry.';
   }
 
   return null;
