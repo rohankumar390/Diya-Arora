@@ -35,7 +35,7 @@ Configure these in the Vercel Project Settings (**Environment Variables**). Neve
 | `NEXT_PUBLIC_SITE_URL`             | Production / Preview          | Canonical base URL (`https://www.diyaarora.com`)                                                                                                           |
 | `NEXT_PUBLIC_ALLOW_INDEXING`       | Production (`true`)           | Controls `<meta name="robots">` and `robots.txt` on production. Set to `false` to pause indexing. Preview deployments stay `noindex` automatically.        |
 | `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` | Public (Optional)             | Web3Forms access key for general enquiry delivery                                                                                                          |
-| `NEXT_PUBLIC_HCAPTCHA_SITE_KEY`    | Public (Optional)             | Optional custom hCaptcha sitekey (defaults to Web3Forms free-tier sitekey)                                                                                 |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`   | Public (Optional / Reserved)  | Reserved for future Cloudflare Turnstile integration when enabled                                                                                          |
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID`    | Production (`G-E5WTC2DSE7`)   | Optional GA4 Measurement ID. Active only in production on `www.diyaarora.com` after explicit user consent. Disabled on localhost, dev, and preview builds. |
 
 The application builds, renders, and serves all routes cleanly even when `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` is omitted.
@@ -51,7 +51,7 @@ The application builds, renders, and serves all routes cleanly even when `NEXT_P
 
 ## 5. Activating General Enquiry Email Delivery
 
-1. Generate an access key at [web3forms.com](https://web3forms.com) for Diya's verified email address and enable **hCaptcha** in the Web3Forms form settings.
+1. Generate an access key at [web3forms.com](https://web3forms.com) for Diya's verified email address (disable third-party CAPTCHA requirement in Web3Forms while running lightweight honeypot/rate-limit safeguards, or configure Cloudflare Turnstile later).
 2. Add `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` in Vercel Environment Variables.
 3. Redeploy and submit a test enquiry on `/contact`.
 

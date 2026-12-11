@@ -128,7 +128,7 @@ export function getContentReadinessReport(): ContentReadinessReport {
       category: 'integration',
       status: enquiryStatus.isReady ? 'ready' : 'disabled',
       note: enquiryStatus.isReady
-        ? 'Web3Forms enquiry delivery and hCaptcha verification active.'
+        ? 'Web3Forms enquiry delivery active with honeypot, timing, and rate-limit anti-spam guards.'
         : `Disabled; missing: ${enquiryStatus.missingRequirements.join(', ')}`,
     },
     {

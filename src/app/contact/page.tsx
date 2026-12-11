@@ -8,11 +8,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { buildWhatsAppUrl, siteConfig } from '@/config/site';
-import {
-  getEnquiryIntegrationStatus,
-  getHCaptchaSiteKey,
-  getWeb3FormsAccessKey,
-} from '@/lib/env';
+import { getEnquiryIntegrationStatus, getWeb3FormsAccessKey } from '@/lib/env';
 import { buildBreadcrumbJsonLd, createPageMetadata } from '@/lib/seo';
 import { EnquiryForm } from '@/components/forms/EnquiryForm';
 import { EditorialRevealSetup } from '@/components/ui/Reveal';
@@ -31,7 +27,6 @@ export const metadata = createPageMetadata({
 export default function ContactPage() {
   const enquiryStatus = getEnquiryIntegrationStatus();
   const web3FormsAccessKey = getWeb3FormsAccessKey();
-  const hCaptchaSiteKey = getHCaptchaSiteKey();
   const whatsappUrl = buildWhatsAppUrl();
   const locationText = formatLocation(
     siteConfig.contact.city,
@@ -258,7 +253,6 @@ export default function ContactPage() {
             <EnquiryForm
               isFormAvailable={enquiryStatus.isReady}
               web3FormsAccessKey={web3FormsAccessKey}
-              hCaptchaSiteKey={hCaptchaSiteKey}
             />
           </div>
         </div>

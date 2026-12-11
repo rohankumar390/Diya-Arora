@@ -1,14 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import dynamic from 'next/dynamic';
+import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { useTheme } from 'next-themes';
-
-const LazyHCaptcha = dynamic(
-  () => import('./LazyHCaptcha').then((mod) => mod.LazyHCaptcha),
-  { ssr: false }
-);
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertCircle, CheckCircle2, Info, Lock } from 'lucide-react';
@@ -23,36 +16,101 @@ import {
 import { cn } from '@/lib/utils';
 import { trackPrivacySafeEvent } from '@/lib/analytics';
 
-const emptySubscribe = () => () => {};
+const RATE_LIMIT_STORAGE_KEY = 'da_enquiry_rate_v1';
+const DUPLICATE_COOLDOWN_MS = 60_000;
+const RATE_LIMIT_WINDOW_MS = 10 * 60_000;
+const MAX_SUBMISSIONS_PER_WINDOW = 3;
+const MIN_INTERACTION_MS = 250;
 
-function subscribeToNarrowViewport(callback: () => void): () => void {
-  if (typeof window === 'undefined' || !window.matchMedia) {
-    return () => {};
-  }
-  const mq = window.matchMedia('(max-width: 400px)');
-  mq.addEventListener('change', callback);
-  return () => mq.removeEventListener('change', callback);
+let submissionInFlightLock = false;
+
+interface RateLimitState {
+  timestamps: number[];
+  lastFingerprint?: string;
+  lastFingerprintAt?: number;
 }
 
-function getIsNarrowViewport(): boolean {
-  if (typeof window === 'undefined' || !window.matchMedia) {
-    return false;
+function readRateLimitState(now: number): RateLimitState {
+  if (typeof window === 'undefined') return { timestamps: [] };
+  try {
+    const raw = window.sessionStorage.getItem(RATE_LIMIT_STORAGE_KEY);
+    if (!raw) return { timestamps: [] };
+    const parsed = JSON.parse(raw) as RateLimitState;
+    return {
+      timestamps: Array.isArray(parsed.timestamps)
+        ? parsed.timestamps.filter((t) => now - t < RATE_LIMIT_WINDOW_MS)
+        : [],
+      lastFingerprint: parsed.lastFingerprint,
+      lastFingerprintAt: parsed.lastFingerprintAt,
+    };
+  } catch {
+    return { timestamps: [] };
   }
-  return window.matchMedia('(max-width: 400px)').matches;
+}
+
+function recordSuccessfulSubmission(fingerprint: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const now = Date.now();
+    const current = readRateLimitState(now);
+    window.sessionStorage.setItem(
+      RATE_LIMIT_STORAGE_KEY,
+      JSON.stringify({
+        timestamps: [...current.timestamps, now],
+        lastFingerprint: fingerprint,
+        lastFingerprintAt: now,
+      })
+    );
+  } catch {
+    // Ignore storage errors in private/restricted browser modes
+  }
+}
+
+function validateSubmissionTimingAndRate(
+  fingerprint: string,
+  interactionStartedAt: number | null
+): string | null {
+  const now = Date.now();
+  if (
+    interactionStartedAt === null ||
+    now - interactionStartedAt < MIN_INTERACTION_MS
+  ) {
+    return 'Please complete the form fields directly before submitting your enquiry.';
+  }
+
+  const rateState = readRateLimitState(now);
+  if (
+    rateState.lastFingerprint === fingerprint &&
+    rateState.lastFingerprintAt &&
+    now - rateState.lastFingerprintAt < DUPLICATE_COOLDOWN_MS
+  ) {
+    return 'This exact enquiry was just sent. Please wait a minute before sending again.';
+  }
+
+  if (rateState.timestamps.length >= MAX_SUBMISSIONS_PER_WINDOW) {
+    return 'Several enquiries were sent from this session recently. Please wait a few minutes before sending another.';
+  }
+
+  return null;
+}
+
+function getCurrentTimestamp(): number {
+  return Date.now();
 }
 
 interface EnquiryFormProps {
   isFormAvailable: boolean;
   web3FormsAccessKey: string | null;
-  hCaptchaSiteKey: string;
   initialCategory?: EnquiryCategory;
+  /** Optional slot reserved for future Cloudflare Turnstile challenge integration */
+  challengeSlot?: ReactNode;
 }
 
 export function EnquiryForm({
   isFormAvailable,
   web3FormsAccessKey,
-  hCaptchaSiteKey,
   initialCategory = 'General enquiry',
+  challengeSlot,
 }: EnquiryFormProps) {
   const [submitState, setSubmitState] = useState<{
     status: 'idle' | 'submitting' | 'success' | 'error';
@@ -60,20 +118,9 @@ export function EnquiryForm({
   }>({ status: 'idle', message: null });
   const [selectedCategory, setSelectedCategory] =
     useState<EnquiryCategory>(initialCategory);
-  const [captchaResetTick, setCaptchaResetTick] = useState(0);
-  const [shouldLoadCaptcha, setShouldLoadCaptcha] = useState(false);
-  const formContainerRef = useRef<HTMLDivElement | null>(null);
-  const { resolvedTheme } = useTheme();
-  const mounted = useSyncExternalStore(
-    emptySubscribe,
-    () => true,
-    () => false
-  );
-  const isNarrowViewport = useSyncExternalStore(
-    subscribeToNarrowViewport,
-    getIsNarrowViewport,
-    () => false
-  );
+  const [interactionStartedAt, setInteractionStartedAt] = useState<
+    number | null
+  >(null);
 
   const resolvedAccessKey =
     web3FormsAccessKey ||
@@ -84,7 +131,6 @@ export function EnquiryForm({
   const {
     register,
     handleSubmit,
-    setValue,
     reset,
     formState: { errors },
   } = useForm<EnquiryFormInput, unknown, EnquiryFormValues>({
@@ -98,37 +144,20 @@ export function EnquiryForm({
       message: '',
       privacyAccepted: false,
       website: '',
-      hCaptchaToken: '',
     },
   });
 
   const isDraftCategory = !APPROVED_ENQUIRY_CATEGORIES.has(selectedCategory);
 
-  useEffect(() => {
-    if (!canSubmit || shouldLoadCaptcha) return;
-    const node = formContainerRef.current;
-    if (!node || typeof IntersectionObserver === 'undefined') {
-      setShouldLoadCaptcha(true);
-      return;
-    }
+  const markInteracted = () => {
+    setInteractionStartedAt((prev) => prev ?? getCurrentTimestamp());
+  };
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setShouldLoadCaptcha(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: '400px' }
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [canSubmit, shouldLoadCaptcha]);
-
-  const onSubmit = async (values: EnquiryFormValues) => {
+  const processEnquirySubmission = async (values: EnquiryFormValues) => {
     if (
       !canSubmit ||
       !resolvedAccessKey ||
+      submissionInFlightLock ||
       submitState.status === 'submitting'
     ) {
       return;
@@ -142,14 +171,20 @@ export function EnquiryForm({
       return;
     }
 
-    if (!values.hCaptchaToken) {
+    const fingerprint = `${values.email.trim().toLowerCase()}|${values.category}|${values.message.trim()}`;
+    const guardError = validateSubmissionTimingAndRate(
+      fingerprint,
+      interactionStartedAt
+    );
+    if (guardError) {
       setSubmitState({
         status: 'error',
-        message: 'Please complete the hCaptcha verification before sending.',
+        message: guardError,
       });
       return;
     }
 
+    submissionInFlightLock = true;
     setSubmitState({ status: 'submitting', message: null });
 
     try {
@@ -172,7 +207,6 @@ export function EnquiryForm({
             values.message ||
             'Topic enquiry submitted without additional message.',
           botcheck: false,
-          'h-captcha-response': values.hCaptchaToken,
         }),
       });
 
@@ -182,8 +216,6 @@ export function EnquiryForm({
       } | null;
 
       if (!response.ok || !data?.success) {
-        setValue('hCaptchaToken', '');
-        setCaptchaResetTick((prev) => prev + 1);
         setSubmitState({
           status: 'error',
           message:
@@ -193,35 +225,36 @@ export function EnquiryForm({
         return;
       }
 
-      // Reset the form and hCaptcha only after a confirmed successful API response
+      // Reset form only after a confirmed successful API response
       // Emit only a privacy-safe confirmation event without form fields or mental health categories
+      recordSuccessfulSubmission(fingerprint);
       trackPrivacySafeEvent('enquiry_form_submitted', {
         submission_type: 'general_enquiry',
       });
       reset();
+      setInteractionStartedAt(null);
       setSelectedCategory(initialCategory);
-      setCaptchaResetTick((prev) => prev + 1);
       setSubmitState({
         status: 'success',
         message:
           'Thank you for your general enquiry. Your message has been sent.',
       });
     } catch {
-      setValue('hCaptchaToken', '');
-      setCaptchaResetTick((prev) => prev + 1);
       setSubmitState({
         status: 'error',
         message:
           'A network error interrupted your submission. Please try again shortly.',
       });
+    } finally {
+      submissionInFlightLock = false;
     }
   };
 
   return (
     <div
-      ref={formContainerRef}
-      onFocus={() => setShouldLoadCaptcha(true)}
-      onPointerEnter={() => setShouldLoadCaptcha(true)}
+      onFocusCapture={markInteracted}
+      onInput={markInteracted}
+      onChange={markInteracted}
       className="min-w-0"
     >
       {!canSubmit && (
@@ -299,7 +332,7 @@ export function EnquiryForm({
       )}
 
       <form
-        onSubmit={handleSubmit(onSubmit)}
+        onSubmit={handleSubmit(processEnquirySubmission)}
         noValidate
         className="grid gap-[1.4rem]"
       >
@@ -549,32 +582,9 @@ export function EnquiryForm({
           )}
         </div>
 
-        {canSubmit && mounted && shouldLoadCaptcha && (
+        {challengeSlot && (
           <div className="max-w-full min-w-0 overflow-hidden pt-1">
-            <LazyHCaptcha
-              key={isNarrowViewport ? 'compact' : 'normal'}
-              sitekey={hCaptchaSiteKey}
-              size={isNarrowViewport ? 'compact' : 'normal'}
-              theme={resolvedTheme === 'dark' ? 'dark' : 'light'}
-              resetTick={captchaResetTick}
-              onVerify={(token) => {
-                setValue('hCaptchaToken', token, { shouldValidate: true });
-                if (submitState.status === 'error') {
-                  setSubmitState({ status: 'idle', message: null });
-                }
-              }}
-              onExpire={() => {
-                setValue('hCaptchaToken', '');
-              }}
-              onError={() => {
-                setValue('hCaptchaToken', '');
-                setSubmitState({
-                  status: 'error',
-                  message:
-                    'Verification could not be completed. Please retry the hCaptcha check.',
-                });
-              }}
-            />
+            {challengeSlot}
           </div>
         )}
 
@@ -597,7 +607,7 @@ export function EnquiryForm({
 
           <p className="text-[0.8rem] text-[var(--mute)]">
             {canSubmit
-              ? 'Protected by hCaptcha spam verification.'
+              ? 'Protected by anti-spam and duplicate-submission safeguards.'
               : 'Disabled until Web3Forms access key is configured.'}
           </p>
         </div>

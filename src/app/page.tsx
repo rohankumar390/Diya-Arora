@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { buildWhatsAppUrl, siteConfig } from '@/config/site';
 import {
   getEnquiryIntegrationStatus,
-  getHCaptchaSiteKey,
   getWeb3FormsAccessKey,
   isComingSoonMode,
 } from '@/lib/env';
@@ -223,7 +222,6 @@ export default function HomePage() {
 
   const enquiryStatus = getEnquiryIntegrationStatus();
   const web3FormsAccessKey = getWeb3FormsAccessKey();
-  const hCaptchaSiteKey = getHCaptchaSiteKey();
   const whatsappUrl = buildWhatsAppUrl();
   const hasInstagram =
     siteConfig.features.instagram && Boolean(siteConfig.socials.instagram);
@@ -879,7 +877,6 @@ export default function HomePage() {
             <EnquiryForm
               isFormAvailable={enquiryStatus.isReady}
               web3FormsAccessKey={web3FormsAccessKey}
-              hCaptchaSiteKey={hCaptchaSiteKey}
             />
           </div>
         </div>

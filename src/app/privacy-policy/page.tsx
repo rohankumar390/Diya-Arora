@@ -95,10 +95,11 @@ export default function PrivacyPolicyPage() {
               </li>
               <li>
                 <strong className="font-semibold text-[var(--ink)]">
-                  Anti-Spam Verification (when enabled):
+                  Automated Spam &amp; Abuse Protection:
                 </strong>{' '}
-                hCaptcha (protects the general enquiry form against automated
-                spam submissions).
+                Lightweight honeypot fields, session rate-limiting, and
+                duplicate-submission guards help prevent automated form abuse
+                without third-party tracking cookies.
               </li>
               <li>
                 <strong className="font-semibold text-[var(--ink)]">

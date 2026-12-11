@@ -9,16 +9,12 @@ export function buildContentSecurityPolicy({
     "'self'",
     "'unsafe-inline'",
     ...(isDev ? ["'unsafe-eval'"] : []),
-    'https://hcaptcha.com',
-    'https://*.hcaptcha.com',
     'https://www.googletagmanager.com',
   ].join(' ');
 
   const connectSrc = [
     "'self'",
     'https://api.web3forms.com',
-    'https://hcaptcha.com',
-    'https://*.hcaptcha.com',
     'https://www.googletagmanager.com',
     'https://www.google-analytics.com',
     'https://*.google-analytics.com',
@@ -28,11 +24,11 @@ export function buildContentSecurityPolicy({
   const directives = [
     "default-src 'self'",
     `script-src ${scriptSrc}`,
-    "style-src 'self' 'unsafe-inline' https://hcaptcha.com https://*.hcaptcha.com",
-    "img-src 'self' data: blob: https://*.hcaptcha.com https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com",
     "font-src 'self'",
     `connect-src ${connectSrc}`,
-    'frame-src https://hcaptcha.com https://*.hcaptcha.com https://www.google.com',
+    'frame-src https://www.google.com',
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

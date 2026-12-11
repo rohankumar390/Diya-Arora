@@ -21,6 +21,10 @@ export const APPROVED_ENQUIRY_CATEGORIES = new Set<EnquiryCategory>([
   'General enquiry',
 ]);
 
+export function countUrlsInText(text: string): number {
+  return (text.match(/https?:\/\/[^\s]+/gi) || []).length;
+}
+
 export const enquirySchema = z.object({
   fullName: z
     .string()
@@ -54,6 +58,10 @@ export const enquirySchema = z.object({
       (val) => val === '' || val.length >= 10,
       'If adding a message, please include at least 10 characters or leave it blank.'
     )
+    .refine(
+      (val) => countUrlsInText(val) <= 2,
+      'Please keep general enquiry messages focused without multiple external links.'
+    )
     .optional()
     .default(''),
   privacyAccepted: z.boolean().refine((val) => val === true, {
@@ -62,7 +70,6 @@ export const enquirySchema = z.object({
   }),
   // Honeypot field: bots often auto-fill this hidden field; humans leave it blank
   website: z.string().max(0, 'Invalid submission.').optional().default(''),
-  hCaptchaToken: z.string().max(4096).optional().default(''),
 });
 
 export type EnquiryFormInput = z.input<typeof enquirySchema>;

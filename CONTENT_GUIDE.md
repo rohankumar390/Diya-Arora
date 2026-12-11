@@ -105,9 +105,9 @@ Update inside `siteConfig.contact`:
 
 ### G. Enquiry Form Delivery (`features.enquiryFormDelivery` + `.env`)
 
-General enquiry delivery uses **Web3Forms** with **free hCaptcha** spam protection and stays offline whenever `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` is unset. To activate:
+General enquiry delivery uses **Web3Forms** with lightweight anti-spam protections (honeypot, URL-count limit, interaction timing, and duplicate-submission rate limiting; ready for future Cloudflare Turnstile integration) and stays offline whenever `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` is unset. To activate:
 
-1. Create a free Web3Forms access key at [web3forms.com](https://web3forms.com) linked to Diya's verified email address, and enable **hCaptcha** in the Web3Forms dashboard for that form.
+1. Create a free Web3Forms access key at [web3forms.com](https://web3forms.com) linked to Diya's verified email address.
 2. Add `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` to `.env.local` (for local testing) and Vercel Environment Variables (see `.env.example` and `DEPLOYMENT_GUIDE.md`).
 3. Ensure `siteConfig.features.enquiryFormDelivery` is `true` in `src/config/site.ts`.
 4. Rebuild and test a submission on `/contact`.

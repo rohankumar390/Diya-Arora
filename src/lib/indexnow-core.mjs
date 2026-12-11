@@ -318,7 +318,6 @@ export function resolveChangedUrlsFromFiles(
     } else if (
       file === 'src/app/contact/page.tsx' ||
       file === 'src/components/forms/EnquiryForm.tsx' ||
-      file === 'src/components/forms/LazyHCaptcha.tsx' ||
       file === 'src/lib/validation.ts'
     ) {
       affected.add(`${INDEXNOW_HOMEPAGE_URL}/contact`);

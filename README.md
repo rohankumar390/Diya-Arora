@@ -2,7 +2,7 @@
 
 A contemporary, editorial personal brand website for **Diya Arora**, Psychology Graduate & Postgraduate Student.
 
-Built with Next.js App Router, React, TypeScript (strict mode), Tailwind CSS, Motion, `next-themes`, React Hook Form, Zod, Web3Forms, hCaptcha, and Playwright.
+Built with Next.js App Router, React, TypeScript (strict mode), Tailwind CSS, Motion, `next-themes`, React Hook Form, Zod, Web3Forms, and Playwright.
 
 ## Ethical & Scope Positioning
 
@@ -19,7 +19,7 @@ Built with Next.js App Router, React, TypeScript (strict mode), Tailwind CSS, Mo
 - **Motion & Icons:** `motion`, `lucide-react`
 - **Theming:** `next-themes` (light, dark, and system preference)
 - **Forms & Validation:** `react-hook-form`, `@hookform/resolvers`, `zod`
-- **Form Delivery & Anti-Spam:** Web3Forms (`NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY`) & free hCaptcha (`@hcaptcha/react-hcaptcha`)
+- **Form Delivery & Anti-Spam:** Web3Forms (`NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY`) with honeypot, session rate-limit, timing, and duplicate-submission safeguards (flexible for future Cloudflare Turnstile integration)
 - **QA & Formatting:** Playwright, ESLint, Prettier
 
 ## Routes

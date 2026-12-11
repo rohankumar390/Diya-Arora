@@ -16,7 +16,6 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@hcaptcha/react-hcaptcha": "^2.2.0",
     "@hookform/resolvers": "^7.0.9",
     "@next/third-parties": "16.4.6",
     "lucide-react": "^1.82.0",

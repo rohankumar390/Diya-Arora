@@ -770,18 +770,69 @@ if (IS_COMING_SOON) {
       await expect(
         page.getByText(/Please enter a valid email address/i)
       ).toBeVisible();
+
+      // Verify link-spam heuristic blocks >2 URLs
+      await messageInput.fill(
+        'Check https://a.example https://b.example https://c.example links'
+      );
+      await messageInput.blur();
+      await expect(
+        page.getByText(/without multiple external links/i)
+      ).toBeVisible();
+      await messageInput.fill('');
+      await messageInput.blur();
+
+      // Verify zero CAPTCHA scripts/iframes exist in DOM
+      await expect(
+        page.locator('script[src*="hcaptcha"], iframe[src*="hcaptcha"]')
+      ).toHaveCount(0);
       expect(web3FormsCalls).toEqual([]);
+
+      // Verify valid submission works without CAPTCHA when Web3Forms key is configured, and blocks duplicate repeat
+      if ((await offlineBanner.count()) === 0) {
+        const nameInput = page.getByLabel(/Full Name/i);
+        const submitButton = page.getByRole('button', {
+          name: /Send message/i,
+        });
+        await nameInput.fill('Test Visitor');
+        await emailInput.fill('visitor@example.com');
+        await page
+          .getByRole('checkbox', { name: /acknowledge the privacy policy/i })
+          .check();
+
+        await page.waitForTimeout(300);
+        await submitButton.click();
+
+        await expect(
+          page.getByText(
+            /Thank you for your general enquiry\. Your message has been sent\./i
+          )
+        ).toBeVisible();
+        expect(web3FormsCalls).toHaveLength(1);
+
+        // Attempt identical rapid repeat submission and ensure duplicate guard blocks second network call
+        await nameInput.fill('Test Visitor');
+        await emailInput.fill('visitor@example.com');
+        await page
+          .getByRole('checkbox', { name: /acknowledge the privacy policy/i })
+          .check();
+        await submitButton.click();
+        await expect(
+          page.getByText(/This exact enquiry was just sent/i)
+        ).toBeVisible();
+        expect(web3FormsCalls).toHaveLength(1);
+      }
     });
 
-    test('privacy policy discloses Web3Forms, hCaptcha, and consent-based GA4 accurately', async ({
+    test('privacy policy discloses Web3Forms, spam safeguards, and consent-based GA4 accurately without hCaptcha', async ({
       page,
     }) => {
       await page.goto('/privacy-policy', { waitUntil: 'networkidle' });
       const bodyText = await page.locator('body').innerText();
       expect(bodyText).toContain('Web3Forms');
-      expect(bodyText).toContain('hCaptcha');
       expect(bodyText).toContain('Google Analytics 4');
-      expect(bodyText).not.toMatch(/Resend|Cloudflare Turnstile/i);
+      expect(bodyText).toMatch(/honeypot|rate-limiting|anti-spam/i);
+      expect(bodyText).not.toMatch(/hCaptcha|Resend|Cloudflare Turnstile/i);
     });
 
     test('keyboard skip link moves focus to main content', async ({ page }) => {
