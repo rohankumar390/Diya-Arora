@@ -1,12 +1,39 @@
+import { sendGAEvent } from '@next/third-parties/google';
+
 export const PRODUCTION_ANALYTICS_HOSTNAME = 'www.diyaarora.com';
 export const ANALYTICS_CONSENT_STORAGE_KEY = 'da_analytics_consent_v1';
 export const ANALYTICS_CONSENT_EVENT = 'da-analytics-consent-change';
 
 export type AnalyticsConsentState = 'granted' | 'denied' | 'pending';
 
+export type AllowedAnalyticsEvent =
+  | 'tarot_enquiry_click'
+  | 'contact_cta_click'
+  | 'whatsapp_click'
+  | 'enquiry_form_submitted'
+  | 'navigate_mental_wellbeing'
+  | 'navigate_tarot_reading'
+  | 'other_services_expand';
+
+const ALLOWED_ANALYTICS_EVENTS = new Set<AllowedAnalyticsEvent>([
+  'tarot_enquiry_click',
+  'contact_cta_click',
+  'whatsapp_click',
+  'enquiry_form_submitted',
+  'navigate_mental_wellbeing',
+  'navigate_tarot_reading',
+  'other_services_expand',
+]);
+
+const ALLOWED_EVENT_PARAM_KEYS = new Set([
+  'source_section',
+  'destination',
+  'submission_type',
+  'pillar_group',
+]);
+
 declare global {
   interface Window {
-    dataLayer?: unknown[];
     __daGaDefaultsPrepared?: boolean;
   }
 }
@@ -128,4 +155,51 @@ export function writeStoredAnalyticsConsent(
     // Ignore storage errors in restricted browsing modes
   }
   window.dispatchEvent(new Event(ANALYTICS_CONSENT_EVENT));
+}
+
+export function sanitizeAnalyticsEventParams(
+  params?: Record<string, string>
+): Record<string, string> {
+  if (!params) return {};
+  const clean: Record<string, string> = {};
+  for (const [key, value] of Object.entries(params)) {
+    if (!ALLOWED_EVENT_PARAM_KEYS.has(key)) continue;
+    const normalized = String(value || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]/g, '_')
+      .slice(0, 48);
+    if (normalized) {
+      clean[key] = normalized;
+    }
+  }
+  return clean;
+}
+
+/**
+ * Emits a strictly allowlisted, non-PII GA4 interaction event ONLY after
+ * explicit user consent on the canonical production domain (www.diyaarora.com).
+ */
+export function trackPrivacySafeEvent(
+  eventName: AllowedAnalyticsEvent,
+  params?: Record<string, string>
+): boolean {
+  if (
+    typeof window === 'undefined' ||
+    !ALLOWED_ANALYTICS_EVENTS.has(eventName)
+  ) {
+    return false;
+  }
+
+  if (
+    !isProductionAnalyticsHostname(window.location.hostname) ||
+    readStoredAnalyticsConsent() !== 'granted' ||
+    !window.__daGaDefaultsPrepared
+  ) {
+    return false;
+  }
+
+  const sanitizedParams = sanitizeAnalyticsEventParams(params);
+  sendGAEvent('event', eventName, sanitizedParams);
+  return true;
 }

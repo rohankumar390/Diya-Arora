@@ -2,13 +2,25 @@ import { z } from 'zod';
 
 export const ENQUIRY_CATEGORIES = [
   'General enquiry',
-  'Educational collaboration',
-  'Workshop enquiry',
-  'Professional networking',
-  'Other',
+  'Psychology and emotional well-being enquiry',
+  'Life counselling',
+  'Relationship coaching',
+  'Child psychology enquiry',
+  'Tarot card reading',
+  'Astrology',
+  'Numerology',
+  'Palm reading',
+  'Face reading',
+  'Pranic healing',
+  'Vastu consultation',
+  'Crystal guidance',
 ] as const;
 
 export type EnquiryCategory = (typeof ENQUIRY_CATEGORIES)[number];
+
+export const APPROVED_ENQUIRY_CATEGORIES = new Set<EnquiryCategory>([
+  'General enquiry',
+]);
 
 export const enquirySchema = z.object({
   fullName: z

@@ -24,23 +24,19 @@ export default function DisclaimerPage() {
         }}
       />
 
-      <article className="mx-auto max-w-3xl px-5 pt-12 pb-20 sm:px-8 sm:pt-16 sm:pb-24">
-        <p className="eyebrow-label text-[var(--accent-text)]">
-          Ethical Boundaries
-        </p>
-        <h1 className="text-hero-display mt-4 text-[var(--text-primary)]">
-          Disclaimer
-        </h1>
-        <p className="mt-5 inline-block rounded-full border border-[var(--border-hairline)] bg-[var(--accent-soft)] px-4 py-1.5 text-xs font-medium text-[var(--text-primary)]">
+      <article className="mx-auto w-[min(780px,100%-2.5rem)] pt-[clamp(2rem,5vw,4rem)] pb-[clamp(4rem,8vw,7rem)]">
+        <p className="editorial-label">Ethical Boundaries</p>
+        <h1 className="mt-4 text-[clamp(2.6rem,6vw,4.6rem)]">Disclaimer</h1>
+        <p className="mt-5 inline-block border border-[var(--line)] bg-[var(--bg2)] px-4 py-1.5 text-xs font-medium text-[var(--ink)]">
           Draft for Website Owner Review Before Public Launch &bull; Last
           updated: {siteConfig.lastUpdated}
         </p>
 
-        <div className="mt-10 space-y-8 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+        <div className="mt-10 space-y-8 text-[0.98rem] leading-relaxed text-[var(--mute)]">
           <section aria-labelledby="disc-educational">
             <h2
               id="disc-educational"
-              className="text-xl font-medium tracking-[-0.02em] text-[var(--text-primary)] sm:text-2xl"
+              className="text-[1.7rem] font-medium text-[var(--ink)] sm:text-[2rem]"
             >
               1. Educational &amp; Informational Nature Only
             </h2>
@@ -56,7 +52,7 @@ export default function DisclaimerPage() {
           <section aria-labelledby="disc-status">
             <h2
               id="disc-status"
-              className="text-xl font-medium tracking-[-0.02em] text-[var(--text-primary)] sm:text-2xl"
+              className="text-[1.7rem] font-medium text-[var(--ink)] sm:text-[2rem]"
             >
               2. Academic &amp; Professional Limitations
             </h2>
@@ -74,17 +70,17 @@ export default function DisclaimerPage() {
           <section aria-labelledby="disc-no-relationship">
             <h2
               id="disc-no-relationship"
-              className="text-xl font-medium tracking-[-0.02em] text-[var(--text-primary)] sm:text-2xl"
+              className="text-[1.7rem] font-medium text-[var(--ink)] sm:text-[2rem]"
             >
               3. No Practitioner&ndash;Client Relationship
             </h2>
             <p className="mt-3">
               Viewing this website or submitting a general enquiry via the{' '}
               <Link
-                href="/contact"
-                className="underline decoration-[var(--border-strong)] underline-offset-4"
+                href="/#contact"
+                className="underline decoration-[var(--line)] underline-offset-4"
               >
-                Contact page
+                Contact section
               </Link>{' '}
               does not establish a therapeutic, clinical, or professional
               practitioner&ndash;client relationship.
@@ -94,7 +90,7 @@ export default function DisclaimerPage() {
           <section aria-labelledby="disc-emergency">
             <h2
               id="disc-emergency"
-              className="text-xl font-medium tracking-[-0.02em] text-[var(--text-primary)] sm:text-2xl"
+              className="text-[1.7rem] font-medium text-[var(--ink)] sm:text-[2rem]"
             >
               4. Not an Emergency Service
             </h2>

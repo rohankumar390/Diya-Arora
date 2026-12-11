@@ -2,7 +2,9 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-:root {
+/* Coming Soon tokens preserved untouched for production Coming Soon deployment */
+:root,
+[data-design='coming-soon'] {
   --bg-primary: #faf9f6;
   --bg-secondary: #f3f0eb;
   --bg-surface: #ffffff;
@@ -19,7 +21,8 @@
   --shadow-subtle: 0 20px 50px -28px rgba(28, 28, 30, 0.12);
 }
 
-.dark {
+.dark,
+.dark[data-design='coming-soon'] {
   --bg-primary: #111113;
   --bg-secondary: #17171a;
   --bg-surface: #1c1c20;
@@ -33,6 +36,79 @@
   --btn-primary-bg: #f5f3ef;
   --btn-primary-hover: #e5e1d8;
   --btn-primary-fg: #111113;
+  --shadow-subtle: 0 24px 60px -28px rgba(0, 0, 0, 0.55);
+}
+
+/* Claude editorial design system tokens for Full Website mode */
+[data-design='editorial'] {
+  --ivory: #f8f6f0;
+  --cream: #efe9df;
+  --sage: #a8b5a2;
+  --forest: #263d35;
+  --char: #292b28;
+  --terra: #b98573;
+  --terra-d: #8f5a49;
+
+  --bg: var(--ivory);
+  --bg2: var(--cream);
+  --ink: var(--char);
+  --mute: #5d625b;
+  --line: rgba(41, 43, 40, 0.16);
+  --accent: var(--forest);
+  --on-accent: var(--ivory);
+  --deep: var(--forest);
+  --on-deep: var(--ivory);
+  --em: var(--terra-d);
+
+  --serif: var(--font-cormorant), Georgia, 'Times New Roman', serif;
+  --sans: var(--font-manrope), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --t: 0.35s var(--ease);
+  --arch: 999px 999px 6px 6px;
+  --arch-inverted: 6px 6px 999px 999px;
+
+  /* Semantic aliases so shared utilities (consent bar, legal pages, etc.) inherit exact palette */
+  --bg-primary: var(--bg);
+  --bg-secondary: var(--bg2);
+  --bg-surface: var(--bg);
+  --text-primary: var(--ink);
+  --text-secondary: var(--mute);
+  --accent-primary: var(--accent);
+  --accent-text: var(--em);
+  --accent-soft: color-mix(in srgb, var(--sage) 22%, transparent);
+  --border-hairline: var(--line);
+  --border-strong: rgba(41, 43, 40, 0.34);
+  --btn-primary-bg: var(--accent);
+  --btn-primary-hover: var(--forest);
+  --btn-primary-fg: var(--on-accent);
+  --shadow-subtle: 0 20px 50px -28px rgba(38, 61, 53, 0.14);
+}
+
+[data-design='editorial'].dark {
+  --bg: #1b1d1b;
+  --bg2: #232623;
+  --ink: #ece7dc;
+  --mute: #a7ada3;
+  --line: rgba(236, 231, 220, 0.16);
+  --accent: var(--sage);
+  --on-accent: #1b1d1b;
+  --deep: #12201b;
+  --on-deep: #ece7dc;
+  --em: #d4a595;
+
+  --bg-primary: var(--bg);
+  --bg-secondary: var(--bg2);
+  --bg-surface: var(--bg2);
+  --text-primary: var(--ink);
+  --text-secondary: var(--mute);
+  --accent-primary: var(--accent);
+  --accent-text: var(--em);
+  --accent-soft: rgba(168, 181, 162, 0.14);
+  --border-hairline: var(--line);
+  --border-strong: rgba(236, 231, 220, 0.34);
+  --btn-primary-bg: var(--accent);
+  --btn-primary-hover: #b8c4b2;
+  --btn-primary-fg: var(--on-accent);
   --shadow-subtle: 0 24px 60px -28px rgba(0, 0, 0, 0.55);
 }
 
@@ -53,6 +129,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
   background-color: var(--bg-primary);
   color: var(--text-primary);
 }
@@ -79,12 +156,163 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+[data-design='editorial'] body {
+  font-family: var(--sans);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  transition:
+    background-color var(--t),
+    color var(--t);
+}
+
+[data-design='editorial'] h1,
+[data-design='editorial'] h2,
+[data-design='editorial'] h3 {
+  font-family: var(--serif);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+[data-design='editorial'] .font-editorial-serif {
+  font-family: var(--serif);
+}
+
+[data-design='editorial'] .font-editorial-sans {
+  font-family: var(--sans);
+}
+
+[data-design='editorial'] .editorial-em {
+  font-style: italic;
+  color: var(--em);
+}
+
 :focus-visible {
   outline: 2px solid var(--accent-primary);
   outline-offset: 3px;
 }
 
-/* Fluid contemporary typography system */
+[data-design='editorial'] :focus-visible {
+  outline: 2px solid var(--em);
+  outline-offset: 3px;
+}
+
+@layer components {
+  /* Editorial buttons matching Claude reference */
+  .editorial-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 48px;
+    padding: 0 1.6rem;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+    font-family: var(--sans);
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    border-radius: 999px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: var(--t);
+  }
+
+  .editorial-btn:hover {
+    background: transparent;
+    color: var(--accent);
+  }
+
+  .editorial-btn svg {
+    transition: transform var(--t);
+  }
+
+  .editorial-btn:hover svg {
+    transform: translateX(4px);
+  }
+
+  .editorial-btn-ghost {
+    background: transparent;
+    color: var(--ink);
+    border-color: var(--line);
+  }
+
+  .editorial-btn-ghost:hover {
+    background: transparent;
+    color: var(--ink);
+    border-color: var(--ink);
+  }
+
+  .editorial-label {
+    font-family: var(--sans);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+
+  /* Editorial nav underline */
+  .editorial-nav-link {
+    position: relative;
+    padding: 0.4rem 0;
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .editorial-nav-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--t);
+  }
+
+  .editorial-nav-link:hover::after,
+  .editorial-nav-link[aria-current='page']::after {
+    transform: scaleX(1);
+  }
+}
+
+/* Scroll reveal matching Claude prototype without hiding SSR content */
+.editorial-js [data-reveal] {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.9s var(--ease),
+    transform 0.9s var(--ease);
+}
+
+.editorial-js [data-reveal='in'] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editorial-js [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes editorial-sway {
+  to {
+    transform: rotate(10deg) translateY(-8px);
+  }
+}
+
+.animate-editorial-sway {
+  animation: editorial-sway 9s ease-in-out infinite alternate;
+}
+
+/* Coming Soon typography & animations preserved verbatim */
 .font-accent-serif {
   font-family: var(--font-serif-accent);
 }
@@ -103,14 +331,6 @@ body {
   font-weight: 500;
   line-height: 1.12;
   letter-spacing: -0.03em;
-}
-
-.text-editorial-quote {
-  font-family: var(--font-sans);
-  font-size: clamp(1.5rem, 2.8vw, 2.35rem);
-  font-weight: 400;
-  line-height: 1.28;
-  letter-spacing: -0.025em;
 }
 
 .eyebrow-label {

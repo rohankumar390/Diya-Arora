@@ -10,8 +10,8 @@ export const INDEXNOW_MAX_URLS_PER_BATCH = 10_000;
 export const COMING_SOON_PUBLIC_PATHS = Object.freeze(['/']);
 export const FULL_SITE_PUBLIC_PATHS = Object.freeze([
   '/',
-  '/about',
-  '/contact',
+  '/mental-wellbeing',
+  '/tarot-card-reading',
   '/privacy-policy',
   '/disclaimer',
 ]);
@@ -310,17 +310,22 @@ export function resolveChangedUrlsFromFiles(
     if (
       file === 'src/app/page.tsx' ||
       file === 'src/components/sections/FaqAccordion.tsx' ||
-      file === 'src/components/ui/PortraitFrame.tsx'
-    ) {
-      affected.add(INDEXNOW_HOMEPAGE_URL);
-    } else if (file === 'src/app/about/page.tsx') {
-      affected.add(`${INDEXNOW_HOMEPAGE_URL}/about`);
-    } else if (
-      file === 'src/app/contact/page.tsx' ||
+      file === 'src/components/sections/OtherOfferingsAccordion.tsx' ||
+      file === 'src/components/ui/PortraitFrame.tsx' ||
       file === 'src/components/forms/EnquiryForm.tsx' ||
       file === 'src/lib/validation.ts'
     ) {
-      affected.add(`${INDEXNOW_HOMEPAGE_URL}/contact`);
+      affected.add(INDEXNOW_HOMEPAGE_URL);
+    } else if (
+      file === 'src/app/mental-wellbeing/page.tsx' ||
+      file === 'src/config/hubs.ts'
+    ) {
+      affected.add(`${INDEXNOW_HOMEPAGE_URL}/mental-wellbeing`);
+    } else if (
+      file === 'src/app/tarot-card-reading/page.tsx' ||
+      file === 'src/components/ui/TarotTriptych.tsx'
+    ) {
+      affected.add(`${INDEXNOW_HOMEPAGE_URL}/tarot-card-reading`);
     } else if (file === 'src/app/privacy-policy/page.tsx') {
       affected.add(`${INDEXNOW_HOMEPAGE_URL}/privacy-policy`);
     } else if (file === 'src/app/disclaimer/page.tsx') {

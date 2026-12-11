@@ -1,17 +1,200 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { ArrowRight, MessageCircle } from 'lucide-react';
 import { buildWhatsAppUrl, siteConfig } from '@/config/site';
-import { isComingSoonMode } from '@/lib/env';
-import { createPageMetadata } from '@/lib/seo';
-import { ComingSoonView } from '@/components/sections/ComingSoonView';
-import { PortraitFrame } from '@/components/ui/PortraitFrame';
 import {
-  EditorialReveal,
-  HeroSettle,
-  SubtleDivider,
-} from '@/components/ui/MotionPrimitives';
+  getEnquiryIntegrationStatus,
+  getHCaptchaSiteKey,
+  getWeb3FormsAccessKey,
+  isComingSoonMode,
+} from '@/lib/env';
+import { createPageMetadata } from '@/lib/seo';
+import type { FaqItem } from '@/types/site';
+import { ComingSoonView } from '@/components/sections/ComingSoonView';
 import { FaqAccordion } from '@/components/sections/FaqAccordion';
+import { OtherOfferingsAccordion } from '@/components/sections/OtherOfferingsAccordion';
+import { EnquiryForm } from '@/components/forms/EnquiryForm';
+import { PortraitFrame } from '@/components/ui/PortraitFrame';
+import { AreaIcon } from '@/components/ui/AreaIcons';
+import { TarotTriptych } from '@/components/ui/TarotTriptych';
+import { EditorialRevealSetup } from '@/components/ui/Reveal';
+import { TrackedLink } from '@/components/ui/TrackedLink';
+
+const CORE_PILLARS = [
+  {
+    id: 'psychology',
+    number: '01',
+    iconId: 'understanding-emotions',
+    scopeBadge: 'Educational Hub · Dedicated Page',
+    title: 'Psychology & Mental Well-being',
+    summary:
+      'Evidence-informed education on stress, anxiety, low mood and depression, emotional regulation, and knowing when to seek clinical care.',
+    topics: 'Stress · Anxiety · Depression · Emotional Well-being',
+    href: '/mental-wellbeing',
+    ctaLabel: 'Open Well-being Hub',
+    eventName: 'navigate_mental_wellbeing' as const,
+  },
+  {
+    id: 'life-relationships',
+    number: '02',
+    iconId: 'relationships',
+    scopeBadge: 'Non-Clinical Guidance · Draft Scope',
+    title: 'Life Counselling, Relationships & Child Interest',
+    summary:
+      'Reflective non-clinical guidance around personal transitions, interpersonal communication, confidence, and educational interest in child emotional well-being.',
+    topics:
+      'Life Counselling · Relationship Coaching · Child Psychology Interest',
+    href: '#other-services',
+    ctaLabel: 'View Scope & Offerings',
+    eventName: undefined,
+  },
+  {
+    id: 'tarot-spiritual',
+    number: '03',
+    iconId: 'self-esteem',
+    scopeBadge: 'Signature Offering · Dedicated Page',
+    title: 'Tarot Card Reading',
+    summary:
+      'Calm, contemporary symbolic tarot sessions for love and relationships, career direction, and personal clarity — without fatalistic predictions.',
+    topics:
+      'Love & Relationship Tarot · Career Direction · Personal Reflection',
+    href: '/tarot-card-reading',
+    ctaLabel: 'Explore Tarot Reading',
+    eventName: 'navigate_tarot_reading' as const,
+  },
+  {
+    id: 'holistic-wellness',
+    number: '04',
+    iconId: 'personal-growth',
+    scopeBadge: 'Complementary & Belief-Based',
+    title: 'Spiritual & Holistic Offerings',
+    summary:
+      'Traditional reflective modalities including Pranic healing, Vastu consultation, Crystal guidance, Numerology, Astrology, Palm reading, and Face reading.',
+    topics: 'Pranic Healing · Vastu · Crystals · Astrology & Numerology',
+    href: '#other-services',
+    ctaLabel: 'Explore Expandable Guide',
+    eventName: undefined,
+  },
+];
+
+const WELLBEING_TOPICS = [
+  {
+    title: 'Stress',
+    detail:
+      'Recognizing chronic academic, work, and everyday pressures before exhaustion sets in.',
+    href: '/mental-wellbeing#stress',
+  },
+  {
+    title: 'Anxiety',
+    detail:
+      'Understanding overthinking, anticipatory worry, and when clinical assessment helps.',
+    href: '/mental-wellbeing#anxiety',
+  },
+  {
+    title: 'Low mood & depression',
+    detail:
+      'Differentiating passing sadness from persistent low mood and finding qualified care.',
+    href: '/mental-wellbeing#depression',
+  },
+  {
+    title: 'Emotional overwhelm',
+    detail:
+      'Developing emotional literacy to notice and regulate intense feelings steadily.',
+    href: '/mental-wellbeing#emotional-overwhelm',
+  },
+  {
+    title: 'Relationship difficulties',
+    detail:
+      'Exploring communication patterns, personal boundaries, and mutual understanding.',
+    href: '/mental-wellbeing#relationship-stress',
+  },
+  {
+    title: 'Low self-confidence',
+    detail:
+      'Questioning harsh inner narratives and nurturing grounded self-worth.',
+    href: '/mental-wellbeing#self-esteem',
+  },
+];
+
+const TAROT_READING_THEMES = [
+  {
+    title: 'Love & Relationship Tarot',
+    detail:
+      'Reflecting calmly on emotional dynamics, expectations, and communication clarity.',
+    href: '/tarot-card-reading#reading-types',
+  },
+  {
+    title: 'Career & Direction Tarot',
+    detail:
+      'Examining work transitions, study crossroads, and intuitive decision perspective.',
+    href: '/tarot-card-reading#reading-types',
+  },
+  {
+    title: 'Personal Growth Tarot',
+    detail:
+      'Thoughtful prompts for inner alignment, recurring patterns, and intentional habits.',
+    href: '/tarot-card-reading#reading-types',
+  },
+  {
+    title: 'General Life Guidance',
+    detail:
+      'Open reflective sessions when seeking clarity during everyday change (formats awaiting confirmation).',
+    href: '/tarot-card-reading#reading-types',
+  },
+];
+
+const TAROT_FAQS: FaqItem[] = [
+  {
+    id: 'tarot-approach',
+    question: 'How is tarot reading approached on this website?',
+    answer:
+      'Tarot is shared as a grounded, reflective spiritual practice for gaining perspective and self-awareness — never as guaranteed fortune-telling or fixed future prediction.',
+  },
+  {
+    id: 'tarot-formats',
+    question: 'Are individual reading formats and pricing finalized?',
+    answer:
+      'Not yet. Session formats, duration, fees, and confirmed online India or Amritsar availability are awaiting final confirmation with Diya Arora. You can send an availability enquiry below.',
+  },
+  {
+    id: 'tarot-vs-psychology',
+    question: 'Does tarot replace psychological counselling or medical care?',
+    answer:
+      'No. Tarot and spiritual practices are belief-based reflective traditions and never substitute for evidence-based mental health care or medical treatment.',
+  },
+];
+
+const GENERAL_FAQS: FaqItem[] = [
+  {
+    id: 'website-scope',
+    question: 'How do psychology, guidance, and tarot fit under one brand?',
+    answer:
+      'Diya brings academic psychology studies together with non-clinical personal growth guidance and spiritual reflection, while keeping every discipline clearly separated: psychology education and draft clinical scopes are never blended with tarot, astrology, or holistic beliefs.',
+  },
+  {
+    id: 'educational-background',
+    question: 'What is Diya’s verified educational background?',
+    answer:
+      'Diya holds a Bachelor’s degree in Psychology and is currently pursuing a Master’s degree in Psychology at Guru Nanak Dev University, Amritsar, alongside practical training exposure at Bhatia Hospital.',
+  },
+  {
+    id: 'clinical-availability',
+    question:
+      'Are clinical psychotherapy or child psychology consultations currently available?',
+    answer:
+      'Not yet. Psychotherapy, child psychology assessments, diagnosis, and clinical treatment remain draft offerings until Diya’s postgraduate qualifications, formal eligibility, and supervision are verified.',
+  },
+  {
+    id: 'holistic-scope',
+    question: 'What does holistic wellness include here?',
+    answer:
+      'Pranic healing, Vastu consultation, crystal guidance, numerology, astrology, palm reading, and face reading are presented on this page strictly as complementary or belief-based traditions — never as cures or treatments for medical or mental health conditions.',
+  },
+  {
+    id: 'how-to-contact',
+    question: 'How can I enquire about services or educational collaborations?',
+    answer:
+      'Select your topic in the enquiry form below. Please avoid sharing medical records, diagnoses, or sensitive children’s information.',
+  },
+];
 
 export function generateMetadata(): Metadata {
   if (isComingSoonMode()) {
@@ -25,9 +208,9 @@ export function generateMetadata(): Metadata {
   }
 
   return createPageMetadata({
-    title: 'Diya Arora — Psychology, Mental Wellness & Personal Growth',
+    title: 'Diya Arora — Psychology Education, Life Guidance & Tarot Reading',
     description:
-      "Discover Diya Arora's journey in psychology and explore emotional awareness, mental wellness and personal growth through a thoughtful educational perspective.",
+      'Clarity for the Mind. Balance for Life. Explore Diya Arora’s psychology and mental well-being education, reflective life guidance, signature tarot card reading, and holistic perspectives.',
     path: '/',
     absoluteTitle: true,
   });
@@ -38,409 +221,659 @@ export default function HomePage() {
     return <ComingSoonView />;
   }
 
+  const enquiryStatus = getEnquiryIntegrationStatus();
+  const web3FormsAccessKey = getWeb3FormsAccessKey();
+  const hCaptchaSiteKey = getHCaptchaSiteKey();
   const whatsappUrl = buildWhatsAppUrl();
+  const hasInstagram =
+    siteConfig.features.instagram && Boolean(siteConfig.socials.instagram);
 
   return (
     <>
-      {/* 1. Editorial Split Hero */}
-      <section className="mx-auto max-w-6xl px-5 pt-10 pb-16 sm:px-8 sm:pt-16 sm:pb-24">
-        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-14">
-          <HeroSettle className="lg:col-span-7">
-            <p className="eyebrow-label text-[var(--accent-text)]">
-              {siteConfig.eyebrow}
-            </p>
+      <EditorialRevealSetup />
 
-            <h1 className="text-hero-display mt-5 text-[var(--text-primary)]">
-              A little more{' '}
-              <span className="font-accent-serif font-normal text-[var(--accent-text)] italic">
-                understanding.
-              </span>
-              <br />A little more{' '}
-              <span className="font-accent-serif font-normal italic">you.</span>
+      {/* 1. Editorial Arch Hero */}
+      <section
+        aria-labelledby="hero-heading"
+        className="overflow-x-clip pt-[clamp(1.5rem,4vw,3rem)] pb-16"
+      >
+        <div className="mx-auto grid w-[min(1240px,100%-2.5rem)] items-center gap-[clamp(2rem,6vw,6rem)] min-[821px]:grid-cols-[1.1fr_0.9fr]">
+          <div>
+            <p className="editorial-label">
+              Psychology &bull; Life Guidance &bull; Spiritual Wellness
+            </p>
+            <h1
+              id="hero-heading"
+              className="mt-5 mb-6 text-[clamp(2.55rem,11.5vw,3.9rem)] min-[821px]:text-[clamp(3rem,6.8vw,6.2rem)]"
+            >
+              Find <em className="editorial-em">Clarity.</em> Restore Balance.
+              Discover <em className="editorial-em">Yourself.</em>
             </h1>
-
-            <p className="mt-7 max-w-xl text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
-              {siteConfig.heroSubheadline}
+            <p className="mb-9 max-w-[40ch] text-[1.12rem] text-[var(--mute)]">
+              Explore a thoughtful approach to emotional well-being, personal
+              growth, relationship guidance, and spiritual reflection.
             </p>
-
-            <div className="mt-9 flex flex-wrap items-center gap-3.5">
-              <Link
-                href="/about"
-                className="inline-flex min-h-12 items-center gap-2.5 rounded-full bg-[var(--btn-primary-bg)] px-7 text-sm font-medium text-[var(--btn-primary-fg)] transition-colors duration-200 hover:bg-[var(--btn-primary-hover)]"
+            <div className="flex flex-wrap gap-3">
+              <a href="#expertise" className="editorial-btn">
+                <span>Explore Services</span>
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  aria-hidden="true"
+                >
+                  <path d="M4 12h16M14 6l6 6-6 6" />
+                </svg>
+              </a>
+              <TrackedLink
+                href="/tarot-card-reading"
+                eventName="navigate_tarot_reading"
+                eventParams={{ source_section: 'hero' }}
+                className="editorial-btn editorial-btn-ghost"
               >
-                <span>Discover My Journey</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <Link
-                href="/contact"
-                className="inline-flex min-h-12 items-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-7 text-sm font-medium text-[var(--text-primary)] transition-colors duration-200 hover:border-[var(--accent-primary)] hover:bg-[var(--bg-secondary)]"
-              >
-                Get in Touch
-              </Link>
+                Discover Tarot Reading
+              </TrackedLink>
             </div>
+          </div>
 
-            <div className="mt-12 flex items-center gap-4 border-t border-[var(--border-hairline)] pt-5">
-              <span
-                className="h-2 w-2 rounded-full bg-[var(--accent-primary)]"
-                aria-hidden="true"
-              />
-              <div className="text-sm">
-                <span className="font-medium text-[var(--text-primary)]">
-                  {siteConfig.name}
-                </span>
-                <span className="mx-2 text-[var(--text-secondary)]">/</span>
-                <span className="text-[var(--text-secondary)]">
-                  {siteConfig.professionalHeadline}
-                </span>
-              </div>
-            </div>
-          </HeroSettle>
-
-          <HeroSettle
-            delay={0.08}
-            className="mx-auto w-full max-w-md lg:col-span-5 lg:max-w-none"
-          >
-            <PortraitFrame priority />
-          </HeroSettle>
+          <div className="max-[820px]:-order-1 max-[820px]:mx-auto max-[820px]:w-[min(78%,340px)] min-[821px]:w-[min(100%,460px)] min-[821px]:justify-self-end">
+            <PortraitFrame variant="hero" priority />
+          </div>
         </div>
       </section>
 
-      {/* 2. Short Personal Introduction */}
+      {/* 2. Brand Positioning Tagline Band */}
       <section
         aria-labelledby="intro-heading"
-        className="border-t border-[var(--border-hairline)] py-16 sm:py-24"
+        className="border-y border-[var(--line)] py-[clamp(4rem,9vw,7.5rem)] text-center"
       >
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <EditorialReveal>
-            <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
-              <div className="lg:col-span-4">
-                <p className="eyebrow-label text-[var(--text-secondary)]">
-                  Introduction
-                </p>
-                <h2
-                  id="intro-heading"
-                  className="text-section-display mt-3 text-[var(--text-primary)]"
-                >
-                  A calm inquiry into human behaviour.
-                </h2>
-              </div>
-
-              <div className="lg:col-span-7 lg:col-start-6">
-                <p className="text-lg leading-relaxed text-[var(--text-primary)] sm:text-xl">
-                  {siteConfig.shortIntro}
-                </p>
-                <div className="mt-7">
-                  <Link
-                    href="/about"
-                    className="inline-flex items-center gap-2 text-sm font-medium text-[var(--text-primary)] underline decoration-[var(--accent-primary)] underline-offset-8 transition-colors hover:text-[var(--accent-text)]"
-                  >
-                    <span>Read more about my academic path</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </EditorialReveal>
+        <div className="mx-auto w-[min(1240px,100%-2.5rem)]">
+          <p className="editorial-label" data-reveal="">
+            A Unified Personal Brand
+          </p>
+          <h2
+            id="intro-heading"
+            className="mx-auto mt-4 mb-6 max-w-[20ch] text-[clamp(2.2rem,5.5vw,4.5rem)]"
+            data-reveal=""
+          >
+            Clarity for the <em className="editorial-em">Mind.</em> Balance for{' '}
+            <em className="editorial-em">Life.</em>
+          </h2>
+          <p className="mx-auto max-w-[60ch] text-[var(--mute)]" data-reveal="">
+            Grounded in psychological education while honouring reflective
+            spiritual traditions — bringing together emotional awareness, life
+            and relationship guidance, signature tarot reading, and holistic
+            wellness with transparent ethical boundaries.
+          </p>
         </div>
       </section>
 
-      {/* 3. Editorial Statement About Psychology */}
+      {/* 3. Areas of Expertise */}
       <section
-        aria-label="Editorial perspective on psychology"
-        className="border-y border-[var(--border-hairline)] bg-[var(--bg-secondary)] py-20 sm:py-28"
+        id="expertise"
+        aria-labelledby="expertise-heading"
+        className="scroll-mt-24 bg-[var(--bg2)] py-[clamp(4rem,9vw,8rem)]"
       >
-        <div className="mx-auto max-w-4xl px-5 text-center sm:px-8">
-          <EditorialReveal>
-            <p className="eyebrow-label text-[var(--accent-text)]">
-              Perspective
-            </p>
-            <blockquote className="text-editorial-quote mt-6 text-[var(--text-primary)]">
-              &ldquo;Psychology is not only for moments of crisis &mdash; it is
-              a lens for{' '}
-              <span className="font-accent-serif text-[var(--accent-text)] italic">
-                noticing gently
-              </span>
-              , questioning thoughtfully, and growing at your own pace.&rdquo;
-            </blockquote>
-          </EditorialReveal>
-        </div>
-      </section>
-
-      {/* 4. Psychology & Mental Wellness Interests (Typographic Index) */}
-      <section aria-labelledby="interests-heading" className="py-16 sm:py-24">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <EditorialReveal>
-            <div className="grid gap-12 lg:grid-cols-12">
-              <div className="lg:col-span-4">
-                <p className="eyebrow-label text-[var(--text-secondary)]">
-                  Areas of Interest
-                </p>
-                <h2
-                  id="interests-heading"
-                  className="text-section-display mt-3 text-[var(--text-primary)]"
-                >
-                  Themes explored with care.
-                </h2>
-                <p className="mt-4 text-sm leading-relaxed text-[var(--text-secondary)]">
-                  Presented as educational themes for reflection and emotional
-                  awareness &mdash; not clinical treatment services or medical
-                  specializations.
-                </p>
-              </div>
-
-              <div className="lg:col-span-7 lg:col-start-6">
-                <ol className="divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
-                  {siteConfig.areasOfInterest.map((interest, idx) => (
-                    <li
-                      key={interest.id}
-                      className="group grid gap-2 py-6 transition-colors sm:grid-cols-12 sm:items-baseline sm:gap-6"
-                    >
-                      <span className="text-xs font-medium tracking-[0.14em] text-[var(--accent-text)] sm:col-span-2">
-                        {String(idx + 1).padStart(2, '0')}
-                      </span>
-                      <div className="sm:col-span-10">
-                        <h3 className="text-lg font-medium tracking-[-0.015em] text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent-text)]">
-                          {interest.title}
-                        </h3>
-                        <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
-                          {interest.description}
-                        </p>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            </div>
-          </EditorialReveal>
-        </div>
-      </section>
-
-      {/* 5. Educational Journey (Horizontal Architectural Timeline) */}
-      <section
-        aria-labelledby="education-heading"
-        className="border-y border-[var(--border-hairline)] bg-[var(--bg-secondary)] py-16 sm:py-24"
-      >
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <EditorialReveal>
-            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-              <div>
-                <p className="eyebrow-label text-[var(--text-secondary)]">
-                  Academic Foundation
-                </p>
-                <h2
-                  id="education-heading"
-                  className="text-section-display mt-3 text-[var(--text-primary)]"
-                >
-                  Education &amp; practical training.
-                </h2>
-              </div>
-              <Link
-                href="/about"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-primary)] underline decoration-[var(--border-strong)] underline-offset-8 transition-colors hover:text-[var(--accent-text)]"
-              >
-                <span>Full academic context</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
-            </div>
-
-            <div className="mt-12 grid gap-8 border-t border-[var(--border-hairline)] pt-10 md:grid-cols-3 md:gap-10">
-              {siteConfig.education.map((edu) => (
-                <article key={edu.id} className="relative">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="eyebrow-label text-[var(--accent-text)]">
-                      {edu.level}
-                    </span>
-                  </div>
-                  <h3 className="mt-3 text-xl font-medium tracking-[-0.02em] text-[var(--text-primary)]">
-                    {edu.degreeTitle
-                      ? edu.degreeTitle
-                      : `Postgraduate Studies in ${edu.fieldOfStudy}`}
-                  </h3>
-                  {(edu.institution || edu.location) && (
-                    <p className="mt-1.5 text-sm font-medium text-[var(--text-secondary)]">
-                      {[edu.institution, edu.location]
-                        .filter(Boolean)
-                        .join(', ')}
-                    </p>
-                  )}
-                  {edu.yearLabel && (
-                    <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                      {edu.yearLabel}
-                    </p>
-                  )}
-                  <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
-                    {edu.summary}
-                  </p>
-                </article>
-              ))}
-
-              {siteConfig.practicalTraining.map((training) => (
-                <article key={training.id} className="relative">
-                  <span className="eyebrow-label text-[var(--accent-text)]">
-                    {training.title}
-                  </span>
-                  <h3 className="mt-3 text-xl font-medium tracking-[-0.02em] text-[var(--text-primary)]">
-                    {training.organization}
-                  </h3>
-                  {(training.duration || training.yearLabel) && (
-                    <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
-                      {[training.duration, training.yearLabel]
-                        .filter(Boolean)
-                        .join(' • ')}
-                    </p>
-                  )}
-                  {training.description && (
-                    <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
-                      {training.description}
-                    </p>
-                  )}
-                </article>
-              ))}
-            </div>
-          </EditorialReveal>
-        </div>
-      </section>
-
-      {/* 6. Audience-Focused Educational Content */}
-      <section aria-labelledby="audience-heading" className="py-16 sm:py-24">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <EditorialReveal>
-            <div className="grid gap-12 lg:grid-cols-12">
-              <div className="lg:col-span-5">
-                <p className="eyebrow-label text-[var(--text-secondary)]">
-                  Who This Is For
-                </p>
-                <h2
-                  id="audience-heading"
-                  className="text-section-display mt-3 text-[var(--text-primary)]"
-                >
-                  Written for everyday{' '}
-                  <span className="font-accent-serif font-normal text-[var(--accent-text)] italic">
-                    chapters
-                  </span>{' '}
-                  of life.
-                </h2>
-                <p className="mt-4 max-w-md text-sm leading-relaxed text-[var(--text-secondary)]">
-                  Educational ideas tailored for thoughtful reflection across
-                  different life stages &mdash; shared without clinical claims.
-                </p>
-
-                <div className="mt-8 border-t border-[var(--border-hairline)] pt-5">
-                  <p className="text-xs font-medium tracking-[0.12em] text-[var(--text-secondary)] uppercase">
-                    Languages Spoken
-                  </p>
-                  <p className="mt-2 text-sm text-[var(--text-primary)]">
-                    {siteConfig.languages.join(' · ')}
-                  </p>
-                  <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                    For general communication and educational dialogue.
-                  </p>
-                </div>
-              </div>
-
-              <div className="lg:col-span-7">
-                <ul className="divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
-                  {siteConfig.audiences.map((item) => (
-                    <li
-                      key={item.id}
-                      className="grid gap-2 py-5 sm:grid-cols-12 sm:items-baseline sm:gap-6"
-                    >
-                      <h3 className="text-base font-medium text-[var(--text-primary)] sm:col-span-4">
-                        {item.group}
-                      </h3>
-                      <p className="text-sm leading-relaxed text-[var(--text-secondary)] sm:col-span-8">
-                        {item.description}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </EditorialReveal>
-        </div>
-      </section>
-
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <SubtleDivider />
-      </div>
-
-      {/* 7. Frequently Asked Questions */}
-      <section aria-labelledby="faq-heading" className="py-16 sm:py-24">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <EditorialReveal>
-            <div className="grid gap-10 lg:grid-cols-12">
-              <div className="lg:col-span-4">
-                <p className="eyebrow-label text-[var(--text-secondary)]">
-                  Questions
-                </p>
-                <h2
-                  id="faq-heading"
-                  className="text-section-display mt-3 text-[var(--text-primary)]"
-                >
-                  Clarity &amp; scope.
-                </h2>
-                <p className="mt-4 text-sm leading-relaxed text-[var(--text-secondary)]">
-                  Clear answers regarding academic background, current student
-                  status, and how to connect.
-                </p>
-              </div>
-              <div className="lg:col-span-7 lg:col-start-6">
-                <FaqAccordion items={siteConfig.faqs} />
-              </div>
-            </div>
-          </EditorialReveal>
-        </div>
-      </section>
-
-      {/* 8. Refined Contact Section */}
-      <section
-        aria-labelledby="cta-heading"
-        className="border-t border-[var(--border-hairline)] bg-[var(--bg-primary)] py-16 sm:py-24"
-      >
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <EditorialReveal>
-            <div className="relative overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-6 py-14 text-center shadow-[var(--shadow-subtle)] sm:px-14 sm:py-20">
-              <div
-                className="mx-auto mb-6 h-px w-16 bg-[var(--accent-primary)]"
-                aria-hidden="true"
-              />
-              <p className="eyebrow-label text-[var(--accent-text)]">Connect</p>
-              <h2
-                id="cta-heading"
-                className="text-section-display mx-auto mt-4 max-w-2xl text-[var(--text-primary)]"
-              >
-                Start a{' '}
-                <span className="font-accent-serif font-normal text-[var(--accent-text)] italic">
-                  thoughtful
-                </span>{' '}
-                conversation.
-              </h2>
-              <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
-                Open to general enquiries, educational collaborations, student
-                workshops, and academic connections across India.
+        <div className="mx-auto w-[min(1240px,100%-2.5rem)]">
+          <div className="mb-10 flex flex-wrap items-end justify-between gap-8">
+            <div>
+              <p className="editorial-label" data-reveal="">
+                Practice Architecture
               </p>
-              <div className="mt-9 flex flex-wrap items-center justify-center gap-3.5">
-                <Link
-                  href="/contact"
-                  className="inline-flex min-h-12 items-center gap-2.5 rounded-full bg-[var(--btn-primary-bg)] px-7 text-sm font-medium text-[var(--btn-primary-fg)] transition-colors hover:bg-[var(--btn-primary-hover)]"
+              <h2
+                id="expertise-heading"
+                className="mt-3 max-w-[16ch] text-[clamp(2.4rem,5.5vw,4.5rem)]"
+                data-reveal=""
+              >
+                Areas of <em className="editorial-em">focus</em>
+              </h2>
+            </div>
+            <p className="max-w-[42ch] text-[var(--mute)]" data-reveal="">
+              A focused three-page website structure keeping psychology literacy
+              separate from non-clinical life reflection, tarot reading, and
+              traditional holistic practices.
+            </p>
+          </div>
+
+          <ol className="border-t border-[var(--line)]">
+            {CORE_PILLARS.map((pillar) => (
+              <li
+                key={pillar.id}
+                data-reveal=""
+                className="border-b border-[var(--line)] py-7 transition-[padding] duration-300 ease-[var(--ease)] hover:px-3"
+              >
+                <div className="grid grid-cols-[2.5rem_1fr_1.6rem] items-start gap-x-4 gap-y-2 min-[821px]:grid-cols-[4rem_1.05fr_1.35fr_auto] min-[821px]:items-center min-[821px]:gap-6">
+                  <span className="font-editorial-serif text-[1.35rem] text-[var(--em)] italic">
+                    {pillar.number}
+                  </span>
+
+                  <div>
+                    <span className="editorial-label block text-[0.65rem] text-[var(--em)]">
+                      {pillar.scopeBadge}
+                    </span>
+                    <h3 className="mt-1 text-[clamp(1.6rem,2.9vw,2.25rem)]">
+                      <TrackedLink
+                        href={pillar.href}
+                        eventName={pillar.eventName}
+                        eventParams={
+                          pillar.eventName
+                            ? { source_section: 'expertise_list' }
+                            : undefined
+                        }
+                        className="transition-colors hover:text-[var(--em)]"
+                      >
+                        {pillar.title}
+                      </TrackedLink>
+                    </h3>
+                  </div>
+
+                  <div className="col-start-2 col-end-4 min-[821px]:col-auto">
+                    <p className="text-[0.97rem] text-[var(--mute)]">
+                      {pillar.summary}
+                    </p>
+                    <p className="mt-2 text-[0.82rem] text-[var(--ink)]/80">
+                      {pillar.topics}
+                    </p>
+                  </div>
+
+                  <div className="col-start-3 row-start-1 flex items-center gap-3 min-[821px]:col-auto min-[821px]:row-auto">
+                    <TrackedLink
+                      href={pillar.href}
+                      eventName={pillar.eventName}
+                      eventParams={
+                        pillar.eventName
+                          ? { source_section: 'expertise_explore' }
+                          : undefined
+                      }
+                      className="hidden border-b border-[var(--line)] pb-0.5 text-[0.82rem] font-semibold whitespace-nowrap transition-colors hover:border-[var(--ink)] min-[821px]:inline-block"
+                    >
+                      {pillar.ctaLabel}
+                    </TrackedLink>
+                    <AreaIcon id={pillar.iconId} />
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* 4. Mental Well-being & Educational Literacy Section */}
+      <section
+        id="wellbeing"
+        aria-labelledby="wellbeing-heading"
+        className="scroll-mt-24 py-[clamp(4rem,9vw,8rem)]"
+      >
+        <div className="mx-auto w-[min(1240px,100%-2.5rem)]">
+          <div className="grid gap-[clamp(2rem,6vw,5rem)] min-[821px]:grid-cols-[0.85fr_1.15fr]">
+            <div>
+              <p className="editorial-label" data-reveal="">
+                Mental Well-being Education
+              </p>
+              <h2
+                id="wellbeing-heading"
+                className="mt-3 mb-5 text-[clamp(2.3rem,5vw,4rem)]"
+                data-reveal=""
+              >
+                Making sense of{' '}
+                <em className="editorial-em">everyday struggle.</em>
+              </h2>
+              <p className="max-w-[44ch] text-[var(--mute)]" data-reveal="">
+                Whether you are noticing stress, persistent anxiety, low mood,
+                emotional overwhelm, or strained confidence, clear education is
+                a compassionate first step.
+              </p>
+              <div
+                className="mt-6 max-w-[44ch] border-l-2 border-[var(--accent)] bg-[var(--bg2)] p-4 text-[0.85rem] leading-relaxed text-[var(--mute)]"
+                data-reveal=""
+              >
+                <strong className="font-semibold text-[var(--ink)]">
+                  Responsible care note:
+                </strong>{' '}
+                These guides are educational only and do not offer clinical
+                diagnosis or treatment. If symptoms persist or distress feels
+                overwhelming, please consult a qualified mental health
+                professional or call{' '}
+                <strong className="font-semibold text-[var(--ink)]">
+                  Tele-MANAS 14416
+                </strong>{' '}
+                (India 24/7).
+              </div>
+              <div className="mt-7" data-reveal="">
+                <TrackedLink
+                  href="/mental-wellbeing"
+                  eventName="navigate_mental_wellbeing"
+                  eventParams={{ source_section: 'wellbeing_overview' }}
+                  className="editorial-btn"
                 >
-                  <span>Get in Touch</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-                {whatsappUrl && (
-                  <a
-                    href={whatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-primary)] px-7 text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)]"
-                  >
-                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                    <span>WhatsApp Enquiry</span>
-                  </a>
-                )}
+                  Open Mental Well-being Hub &rarr;
+                </TrackedLink>
               </div>
             </div>
-          </EditorialReveal>
+
+            <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2" data-reveal="">
+              {WELLBEING_TOPICS.map((topic) => (
+                <article
+                  key={topic.title}
+                  className="border-t border-[var(--line)] pt-5"
+                >
+                  <h3 className="font-editorial-serif text-[1.6rem] font-medium text-[var(--ink)]">
+                    <TrackedLink
+                      href={topic.href}
+                      eventName="navigate_mental_wellbeing"
+                      eventParams={{ source_section: 'wellbeing_topic_grid' }}
+                      className="transition-colors hover:text-[var(--em)]"
+                    >
+                      {topic.title}
+                    </TrackedLink>
+                  </h3>
+                  <p className="mt-2 text-[0.93rem] text-[var(--mute)]">
+                    {topic.detail}
+                  </p>
+                  <TrackedLink
+                    href={topic.href}
+                    eventName="navigate_mental_wellbeing"
+                    eventParams={{ source_section: 'wellbeing_topic_link' }}
+                    className="mt-3 inline-block border-b border-[var(--line)] pb-0.5 text-[0.82rem] font-semibold transition-colors hover:border-[var(--ink)]"
+                  >
+                    Read section &rarr;
+                  </TrackedLink>
+                </article>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Signature Tarot Card Reading Section (Distinctive Deep Forest Showcase) */}
+      <section
+        id="tarot"
+        aria-labelledby="tarot-heading"
+        className="relative scroll-mt-24 overflow-hidden bg-[var(--deep)] py-[clamp(4.5rem,10vw,8.5rem)] text-[var(--on-deep)]"
+      >
+        <div className="relative z-10 mx-auto w-[min(1240px,100%-2.5rem)]">
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="editorial-label text-[var(--sage)]" data-reveal="">
+              Signature Offering &bull; Tarot &amp; Spiritual Reflection
+            </p>
+            <h2
+              id="tarot-heading"
+              className="mt-4 mb-6 text-[clamp(2.5rem,6.5vw,5.4rem)]"
+              data-reveal=""
+            >
+              Discover a New Perspective{' '}
+              <em className="text-[var(--terra)] italic">Through Tarot.</em>
+            </h2>
+            <p className="mx-auto max-w-[54ch] opacity-90" data-reveal="">
+              Approached not as superstition or fixed fortune-telling, but as a
+              quiet symbolic mirror — helping you pause, untangle mixed
+              feelings, and look at life&rsquo;s questions with steadiness.
+            </p>
+          </div>
+
+          <div className="my-12" data-reveal="">
+            <TarotTriptych />
+          </div>
+
+          <div
+            className="grid gap-6 border-y border-white/15 py-10 sm:grid-cols-2 lg:grid-cols-4"
+            data-reveal=""
+          >
+            {TAROT_READING_THEMES.map((item) => (
+              <article
+                key={item.title}
+                className="flex flex-col justify-between"
+              >
+                <div>
+                  <h3 className="font-editorial-serif text-[1.45rem] font-medium text-[var(--on-deep)]">
+                    <TrackedLink
+                      href={item.href}
+                      eventName="navigate_tarot_reading"
+                      eventParams={{ source_section: 'tarot_themes_grid' }}
+                      className="transition-colors hover:text-[var(--terra)]"
+                    >
+                      {item.title}
+                    </TrackedLink>
+                  </h3>
+                  <p className="mt-2 text-[0.9rem] text-[var(--on-deep)]/80">
+                    {item.detail}
+                  </p>
+                </div>
+                <TrackedLink
+                  href={item.href}
+                  eventName="navigate_tarot_reading"
+                  eventParams={{ source_section: 'tarot_theme_link' }}
+                  className="mt-4 inline-block self-start border-b border-[var(--terra)] pb-0.5 text-[0.8rem] font-semibold tracking-wide text-[var(--terra)]"
+                >
+                  View focus &rarr;
+                </TrackedLink>
+              </article>
+            ))}
+          </div>
+
+          <div
+            className="mt-12 grid gap-8 lg:grid-cols-[1fr_1.15fr] lg:items-start"
+            data-reveal=""
+          >
+            <div>
+              <p className="editorial-label text-[var(--sage)]">
+                Tarot Questions &amp; Scope
+              </p>
+              <p className="mt-3 max-w-[42ch] text-[0.95rem] text-[var(--on-deep)]/85">
+                Individual session formats, duration, and fees are currently
+                awaiting confirmation with Diya Arora. Tarot and holistic
+                practices complement reflection and never replace clinical care.
+              </p>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <TrackedLink
+                  href="/tarot-card-reading"
+                  eventName="navigate_tarot_reading"
+                  eventParams={{ source_section: 'tarot_showcase_cta' }}
+                  className="editorial-btn border-[var(--on-deep)] bg-[var(--on-deep)] text-[var(--deep)] hover:bg-transparent hover:text-[var(--on-deep)]"
+                >
+                  Explore Tarot Reading &rarr;
+                </TrackedLink>
+                <TrackedLink
+                  href="#contact"
+                  eventName="tarot_enquiry_click"
+                  eventParams={{ source_section: 'tarot_showcase_enquiry' }}
+                  className="editorial-btn border-white/30 bg-transparent text-[var(--on-deep)] hover:border-[var(--on-deep)] hover:bg-transparent hover:text-[var(--on-deep)]"
+                >
+                  Send Tarot Enquiry
+                </TrackedLink>
+              </div>
+            </div>
+
+            <div className="border-t border-white/20">
+              {TAROT_FAQS.map((item) => (
+                <div key={item.id} className="border-b border-white/20 py-4">
+                  <h3 className="font-editorial-serif text-[1.28rem] font-medium text-[var(--on-deep)]">
+                    {item.question}
+                  </h3>
+                  <p className="mt-1.5 text-[0.9rem] text-[var(--on-deep)]/80">
+                    {item.answer}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <svg
+          className="pointer-events-none absolute inset-x-0 -bottom-0.5 h-auto w-full text-[var(--sage)] opacity-[0.18]"
+          viewBox="0 0 1200 160"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.2"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path d="M0 120C150 40 250 160 400 100S650 20 800 90s300 50 400-20M0 140C150 80 250 170 400 130S650 70 800 120s300 30 400-10" />
+        </svg>
+      </section>
+
+      {/* 6. About Diya Arora */}
+      <section
+        id="about"
+        aria-labelledby="about-heading"
+        className="scroll-mt-24 py-[clamp(4rem,9vw,8rem)]"
+      >
+        <div className="mx-auto grid w-[min(1240px,100%-2.5rem)] items-center gap-[clamp(2rem,6vw,6rem)] min-[821px]:grid-cols-[0.8fr_1.2fr]">
+          <div data-reveal="">
+            <PortraitFrame
+              variant="about"
+              altOverride="Diya Arora — Postgraduate Psychology Student at GNDU"
+              className="max-[820px]:max-w-[340px]"
+            />
+          </div>
+
+          <div>
+            <p className="editorial-label" data-reveal="">
+              About Diya Arora
+            </p>
+            <h2
+              id="about-heading"
+              className="mt-3 mb-5 text-[clamp(2.4rem,5vw,4rem)]"
+              data-reveal=""
+            >
+              Hello, I&rsquo;m <em className="editorial-em">Diya.</em>
+            </h2>
+            <p className="max-w-[54ch] text-[var(--mute)]" data-reveal="">
+              Based in Amritsar, Punjab, I hold a Bachelor&rsquo;s degree in
+              Psychology and am currently pursuing my Master&rsquo;s degree in
+              Psychology at Guru Nanak Dev University (GNDU), alongside
+              practical training exposure at Bhatia Hospital.
+            </p>
+            <p className="mt-4 max-w-[54ch] text-[var(--mute)]" data-reveal="">
+              Alongside academic psychology, my personal interests span life and
+              relationship reflection, signature tarot card reading, and
+              holistic wellness traditions — always distinguishing academic
+              study from reflective spiritual practices.
+            </p>
+
+            <ul
+              className="mt-6 mb-8 border-t border-[var(--line)]"
+              data-reveal=""
+            >
+              <li className="flex justify-between gap-4 border-b border-[var(--line)] py-3.5 text-[0.95rem]">
+                <span className="text-[var(--mute)]">Completed</span>
+                <span className="text-right">
+                  Bachelor&rsquo;s in Psychology
+                </span>
+              </li>
+              <li className="flex justify-between gap-4 border-b border-[var(--line)] py-3.5 text-[0.95rem]">
+                <span className="text-[var(--mute)]">Currently pursuing</span>
+                <span className="text-right">
+                  Master&rsquo;s in Psychology, Guru Nanak Dev University
+                </span>
+              </li>
+              <li className="flex justify-between gap-4 border-b border-[var(--line)] py-3.5 text-[0.95rem]">
+                <span className="text-[var(--mute)]">Practical training</span>
+                <span className="text-right">Bhatia Hospital</span>
+              </li>
+              <li className="flex justify-between gap-4 border-b border-[var(--line)] py-3.5 text-[0.95rem]">
+                <span className="text-[var(--mute)]">Languages</span>
+                <span className="text-right">
+                  English &middot; हिन्दी &middot; ਪੰਜਾਬੀ
+                </span>
+              </li>
+            </ul>
+
+            <div className="flex flex-wrap gap-3" data-reveal="">
+              <TrackedLink
+                href="/mental-wellbeing"
+                eventName="navigate_mental_wellbeing"
+                eventParams={{ source_section: 'about_cta' }}
+                className="editorial-btn editorial-btn-ghost"
+              >
+                Explore Well-being Hub
+              </TrackedLink>
+              <TrackedLink
+                href="#contact"
+                eventName="contact_cta_click"
+                eventParams={{ source_section: 'about_cta' }}
+                className="editorial-btn editorial-btn-ghost"
+              >
+                Send General Enquiry
+              </TrackedLink>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 7. Other Offerings: Life Guidance & Complementary Spiritual/Holistic Traditions */}
+      <section
+        id="other-services"
+        aria-labelledby="other-services-heading"
+        className="scroll-mt-24 border-t border-[var(--line)] bg-[var(--bg2)] py-[clamp(4rem,9vw,8rem)]"
+      >
+        <div className="mx-auto grid w-[min(1240px,100%-2.5rem)] gap-[clamp(2rem,6vw,5rem)] min-[821px]:grid-cols-[0.88fr_1.12fr] min-[821px]:items-start">
+          <div className="min-[821px]:sticky min-[821px]:top-28" data-reveal="">
+            <p className="editorial-label">
+              Other Services &amp; Guidance Pillars
+            </p>
+            <h2
+              id="other-services-heading"
+              className="mt-3 mb-5 text-[clamp(2.3rem,5vw,4rem)]"
+            >
+              Life guidance &amp;{' '}
+              <em className="editorial-em">holistic offerings</em>
+            </h2>
+            <p className="max-w-[46ch] text-[var(--mute)]">
+              During this initial phase, non-clinical personal guidance and
+              complementary spiritual traditions sit right here on the homepage
+              so visitors can explore everything cleanly without clutter.
+            </p>
+
+            <div className="mt-7 space-y-4 border-y border-[var(--line)] py-6">
+              <div>
+                <p className="editorial-label text-[0.64rem] text-[var(--em)]">
+                  Personal &amp; Non-Clinical Guidance
+                </p>
+                <h3 className="font-editorial-serif mt-1.5 text-[1.45rem] font-medium">
+                  Life Counselling &amp; Relationship Coaching
+                </h3>
+                <p className="mt-1.5 text-[0.92rem] text-[var(--mute)]">
+                  Supportive non-clinical dialogue for life transitions,
+                  communication patterns, personal boundaries, and confidence —
+                  distinct from medical or clinical therapy.
+                </p>
+              </div>
+              <div className="border-t border-[var(--line)] pt-4">
+                <p className="editorial-label text-[0.64rem] text-[var(--em)]">
+                  Academic &amp; Educational Interest
+                </p>
+                <h3 className="font-editorial-serif mt-1.5 text-[1.45rem] font-medium">
+                  Child Psychology &amp; Family Literacy
+                </h3>
+                <p className="mt-1.5 text-[0.92rem] text-[var(--mute)]">
+                  Educational interest in children&rsquo;s emotional worlds and
+                  supportive parenting environments. Clinical child assessment
+                  services remain unpublished pending professional eligibility.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-7 flex flex-wrap gap-3">
+              <TrackedLink
+                href="#contact"
+                eventName="contact_cta_click"
+                eventParams={{ source_section: 'other_services' }}
+                className="editorial-btn editorial-btn-ghost"
+              >
+                Ask About Offerings
+              </TrackedLink>
+            </div>
+          </div>
+
+          <div data-reveal="">
+            <p className="editorial-label mb-3 text-[var(--em)]">
+              Expand Any Complementary Discipline
+            </p>
+            <OtherOfferingsAccordion />
+            <p className="mt-5 text-[0.82rem] text-[var(--mute)]">
+              All complementary practices (Pranic healing, Vastu consultation,
+              Crystal guidance, Numerology, Astrology, Palm reading, and Face
+              reading) are belief-based traditions and never claim to diagnose,
+              prevent, treat, or cure any health condition.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 8. Frequently Asked Questions */}
+      <section
+        id="faq"
+        aria-labelledby="faq-heading"
+        className="scroll-mt-24 border-t border-[var(--line)] bg-[var(--bg)] py-[clamp(4rem,9vw,8rem)]"
+      >
+        <div className="mx-auto grid w-[min(1240px,100%-2.5rem)] gap-[clamp(2rem,6vw,6rem)] min-[821px]:grid-cols-[0.8fr_1.2fr]">
+          <div>
+            <p className="editorial-label" data-reveal="">
+              Good to know
+            </p>
+            <h2
+              id="faq-heading"
+              className="mt-3 text-[clamp(2.4rem,5vw,4rem)]"
+              data-reveal=""
+            >
+              Frequently <em className="editorial-em">asked</em>
+            </h2>
+          </div>
+          <div data-reveal="">
+            <FaqAccordion items={GENERAL_FAQS} />
+          </div>
+        </div>
+      </section>
+
+      {/* 9. Contact Section */}
+      <section
+        id="contact"
+        aria-labelledby="contact-heading"
+        className="scroll-mt-24 border-t border-[var(--line)] bg-[var(--bg2)] py-[clamp(4rem,9vw,8rem)]"
+      >
+        <div className="mx-auto grid w-[min(1240px,100%-2.5rem)] gap-[clamp(2rem,6vw,6rem)] min-[821px]:grid-cols-[1fr_1fr]">
+          <div>
+            <p className="editorial-label" data-reveal="">
+              Contact
+            </p>
+            <h2
+              id="contact-heading"
+              className="mt-4 mb-5 text-[clamp(2.6rem,6vw,5rem)]"
+              data-reveal=""
+            >
+              Let&rsquo;s start a{' '}
+              <em className="editorial-em">conversation.</em>
+            </h2>
+            <p className="max-w-[40ch] text-[var(--mute)]" data-reveal="">
+              Select your area of interest for general enquiries or educational
+              connections. Please don&rsquo;t share medical history, diagnoses,
+              children&rsquo;s sensitive records, or urgent crises here.
+            </p>
+
+            <div className="mt-8 flex flex-wrap gap-2.5" data-reveal="">
+              {siteConfig.contact.email && (
+                <a
+                  href={`mailto:${siteConfig.contact.email}`}
+                  className="rounded-full border border-dashed border-[var(--line)] px-4 py-2 text-[0.8rem] text-[var(--mute)] transition-colors hover:border-[var(--ink)] hover:text-[var(--ink)]"
+                >
+                  {siteConfig.contact.email}
+                </a>
+              )}
+              {whatsappUrl && (
+                <TrackedLink
+                  href={whatsappUrl}
+                  external
+                  eventName="whatsapp_click"
+                  eventParams={{ source_section: 'contact_section' }}
+                  className="rounded-full border border-dashed border-[var(--line)] px-4 py-2 text-[0.8rem] text-[var(--mute)] transition-colors hover:border-[var(--ink)] hover:text-[var(--ink)]"
+                >
+                  WhatsApp Enquiry
+                </TrackedLink>
+              )}
+              {hasInstagram && siteConfig.socials.instagram && (
+                <a
+                  href={siteConfig.socials.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-full border border-dashed border-[var(--line)] px-4 py-2 text-[0.8rem] text-[var(--mute)] transition-colors hover:border-[var(--ink)] hover:text-[var(--ink)]"
+                >
+                  Instagram
+                </a>
+              )}
+            </div>
+          </div>
+
+          <div data-reveal="">
+            <EnquiryForm
+              isFormAvailable={enquiryStatus.isReady}
+              web3FormsAccessKey={web3FormsAccessKey}
+              hCaptchaSiteKey={hCaptchaSiteKey}
+            />
+          </div>
         </div>
       </section>
     </>

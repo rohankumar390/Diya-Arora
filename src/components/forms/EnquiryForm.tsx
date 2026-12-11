@@ -1,43 +1,77 @@
 'use client';
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import HCaptcha from '@hcaptcha/react-hcaptcha';
 import { useTheme } from 'next-themes';
+
+const LazyHCaptcha = dynamic(
+  () => import('./LazyHCaptcha').then((mod) => mod.LazyHCaptcha),
+  { ssr: false }
+);
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertCircle, CheckCircle2, Info, Lock } from 'lucide-react';
 import {
+  APPROVED_ENQUIRY_CATEGORIES,
   ENQUIRY_CATEGORIES,
   enquirySchema,
+  type EnquiryCategory,
   type EnquiryFormInput,
   type EnquiryFormValues,
 } from '@/lib/validation';
 import { cn } from '@/lib/utils';
+import { trackPrivacySafeEvent } from '@/lib/analytics';
 
 const emptySubscribe = () => () => {};
+
+function subscribeToNarrowViewport(callback: () => void): () => void {
+  if (typeof window === 'undefined' || !window.matchMedia) {
+    return () => {};
+  }
+  const mq = window.matchMedia('(max-width: 380px)');
+  mq.addEventListener('change', callback);
+  return () => mq.removeEventListener('change', callback);
+}
+
+function getIsNarrowViewport(): boolean {
+  if (typeof window === 'undefined' || !window.matchMedia) {
+    return false;
+  }
+  return window.matchMedia('(max-width: 380px)').matches;
+}
 
 interface EnquiryFormProps {
   isFormAvailable: boolean;
   web3FormsAccessKey: string | null;
   hCaptchaSiteKey: string;
+  initialCategory?: EnquiryCategory;
 }
 
 export function EnquiryForm({
   isFormAvailable,
   web3FormsAccessKey,
   hCaptchaSiteKey,
+  initialCategory = 'General enquiry',
 }: EnquiryFormProps) {
   const [submitState, setSubmitState] = useState<{
     status: 'idle' | 'submitting' | 'success' | 'error';
     message: string | null;
   }>({ status: 'idle', message: null });
+  const [selectedCategory, setSelectedCategory] =
+    useState<EnquiryCategory>(initialCategory);
   const [captchaResetTick, setCaptchaResetTick] = useState(0);
-  const captchaRef = useRef<HCaptcha | null>(null);
+  const [shouldLoadCaptcha, setShouldLoadCaptcha] = useState(false);
+  const formContainerRef = useRef<HTMLDivElement | null>(null);
   const { resolvedTheme } = useTheme();
   const mounted = useSyncExternalStore(
     emptySubscribe,
     () => true,
+    () => false
+  );
+  const isNarrowViewport = useSyncExternalStore(
+    subscribeToNarrowViewport,
+    getIsNarrowViewport,
     () => false
   );
 
@@ -60,7 +94,7 @@ export function EnquiryForm({
       fullName: '',
       email: '',
       phone: '',
-      category: 'General enquiry',
+      category: initialCategory,
       message: '',
       privacyAccepted: false,
       website: '',
@@ -68,11 +102,28 @@ export function EnquiryForm({
     },
   });
 
+  const isDraftCategory = !APPROVED_ENQUIRY_CATEGORIES.has(selectedCategory);
+
   useEffect(() => {
-    if (captchaResetTick > 0) {
-      captchaRef.current?.resetCaptcha();
+    if (!canSubmit || shouldLoadCaptcha) return;
+    const node = formContainerRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setShouldLoadCaptcha(true);
+      return;
     }
-  }, [captchaResetTick]);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldLoadCaptcha(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '400px' }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [canSubmit, shouldLoadCaptcha]);
 
   const onSubmit = async (values: EnquiryFormValues) => {
     if (
@@ -141,7 +192,12 @@ export function EnquiryForm({
       }
 
       // Reset the form and hCaptcha only after a confirmed successful API response
+      // Emit only a privacy-safe confirmation event without form fields or mental health categories
+      trackPrivacySafeEvent('enquiry_form_submitted', {
+        submission_type: 'general_enquiry',
+      });
       reset();
+      setSelectedCategory(initialCategory);
       setCaptchaResetTick((prev) => prev + 1);
       setSubmitState({
         status: 'success',
@@ -160,21 +216,26 @@ export function EnquiryForm({
   };
 
   return (
-    <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-subtle)] sm:p-10">
+    <div
+      ref={formContainerRef}
+      onFocus={() => setShouldLoadCaptcha(true)}
+      onPointerEnter={() => setShouldLoadCaptcha(true)}
+      className="min-w-0"
+    >
       {!canSubmit && (
         <div
           role="status"
-          className="mb-7 flex items-start gap-3 rounded-xl border border-[var(--accent-primary)]/35 bg-[var(--accent-soft)] p-4 text-sm text-[var(--text-primary)]"
+          className="mb-6 flex items-start gap-3 border-l-2 border-[var(--em)] bg-[var(--bg2)] p-4 text-sm text-[var(--ink)]"
         >
           <Info
-            className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-text)]"
+            className="mt-0.5 h-4 w-4 shrink-0 text-[var(--em)]"
             aria-hidden="true"
           />
           <div>
             <p className="font-medium">
               Enquiry form submissions are not yet active
             </p>
-            <p className="mt-1 leading-relaxed text-[var(--text-secondary)]">
+            <p className="mt-1 text-[0.88rem] leading-relaxed text-[var(--mute)]">
               Online message delivery is disabled until the Web3Forms access key
               is configured. You may preview the form structure below while
               contact details are being finalised.
@@ -184,26 +245,41 @@ export function EnquiryForm({
       )}
 
       {/* Non-clinical & non-emergency advisory */}
-      <div className="mb-8 border-l-2 border-[var(--accent-primary)] bg-[var(--bg-secondary)]/70 p-4 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
-        <strong className="font-medium text-[var(--text-primary)]">
+      <div className="mb-7 border-l-2 border-[var(--accent)] bg-[var(--bg2)]/80 p-4 text-[0.82rem] leading-relaxed text-[var(--mute)] sm:text-[0.88rem]">
+        <strong className="font-semibold text-[var(--ink)]">
           Important notice:
         </strong>{' '}
-        This form is strictly for general enquiries, educational collaborations,
-        or networking. Please{' '}
-        <strong className="font-medium text-[var(--text-primary)]">
+        This form is strictly for general enquiries, availability questions,
+        educational collaborations, or networking. Please{' '}
+        <strong className="font-semibold text-[var(--ink)]">
           do not include
         </strong>{' '}
-        medical records, mental health diagnoses, sensitive personal health
-        information, or urgent/emergency requests.
+        medical records, mental health diagnoses, children&rsquo;s sensitive
+        personal details, or urgent/emergency requests.
       </div>
+
+      {isDraftCategory && (
+        <div
+          role="note"
+          className="mb-6 border-l-2 border-[var(--em)] bg-[var(--bg2)] p-3.5 text-[0.82rem] leading-relaxed text-[var(--mute)]"
+        >
+          <strong className="font-semibold text-[var(--ink)]">
+            Draft / Pending Approval Offering:
+          </strong>{' '}
+          {selectedCategory} details and availability are currently pending
+          confirmation with Diya Arora. Messages submitted under this category
+          are treated strictly as general availability enquiries without
+          clinical intake or guaranteed scheduling.
+        </div>
+      )}
 
       {submitState.status === 'success' && submitState.message && (
         <div
           role="status"
-          className="mb-8 flex items-start gap-3 rounded-xl border border-[var(--accent-primary)] bg-[var(--accent-soft)] p-4 text-sm text-[var(--text-primary)]"
+          className="mb-7 flex items-start gap-3 border-l-2 border-[var(--accent)] bg-[var(--bg2)] p-4 text-sm text-[var(--ink)]"
         >
           <CheckCircle2
-            className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-text)]"
+            className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]"
             aria-hidden="true"
           />
           <p>{submitState.message}</p>
@@ -213,14 +289,18 @@ export function EnquiryForm({
       {submitState.status === 'error' && submitState.message && (
         <div
           role="alert"
-          className="mb-8 flex items-start gap-3 rounded-xl border border-red-700/40 bg-red-50 p-4 text-sm text-red-900 dark:border-red-400/40 dark:bg-red-950/40 dark:text-red-200"
+          className="mb-7 flex items-start gap-3 border-l-2 border-red-700 bg-red-50 p-4 text-sm text-red-900 dark:border-red-400 dark:bg-red-950/40 dark:text-red-200"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <p>{submitState.message}</p>
         </div>
       )}
 
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        noValidate
+        className="grid gap-[1.4rem]"
+      >
         {/* Honeypot anti-spam field — hidden from humans & assistive tech */}
         <div className="hidden" aria-hidden="true">
           <label htmlFor="website">Website</label>
@@ -233,11 +313,11 @@ export function EnquiryForm({
           />
         </div>
 
-        <div className="grid gap-6 sm:grid-cols-2">
+        <div className="grid gap-[1.4rem] sm:grid-cols-2">
           <div>
             <label
               htmlFor="fullName"
-              className="mb-2 block text-xs font-medium tracking-[0.06em] text-[var(--text-primary)] uppercase"
+              className="block text-[0.78rem] font-semibold tracking-[0.12em] text-[var(--mute)] uppercase"
             >
               Full Name <span aria-hidden="true">*</span>
             </label>
@@ -251,10 +331,10 @@ export function EnquiryForm({
               aria-describedby={errors.fullName ? 'fullName-error' : undefined}
               {...register('fullName')}
               className={cn(
-                'w-full rounded-lg border bg-[var(--bg-primary)] px-4 py-3 text-sm text-[var(--text-primary)] transition-colors placeholder:text-[var(--text-secondary)]/70',
+                'w-full rounded-none border-0 border-b bg-transparent px-0 py-[0.7rem] text-[1.05rem] text-[var(--ink)] transition-[border-color,box-shadow] duration-300 placeholder:text-[var(--mute)]/70 focus:outline-none',
                 errors.fullName
-                  ? 'border-red-700 dark:border-red-400'
-                  : 'border-[var(--border-hairline)] focus:border-[var(--accent-primary)]'
+                  ? 'border-red-700 focus:border-red-700 dark:border-red-400'
+                  : 'border-[var(--ink)] focus:border-[var(--em)] focus:shadow-[0_1px_0_var(--em)]'
               )}
               placeholder="Your full name"
             />
@@ -272,7 +352,7 @@ export function EnquiryForm({
           <div>
             <label
               htmlFor="email"
-              className="mb-2 block text-xs font-medium tracking-[0.06em] text-[var(--text-primary)] uppercase"
+              className="block text-[0.78rem] font-semibold tracking-[0.12em] text-[var(--mute)] uppercase"
             >
               Email Address <span aria-hidden="true">*</span>
             </label>
@@ -286,10 +366,10 @@ export function EnquiryForm({
               aria-describedby={errors.email ? 'email-error' : undefined}
               {...register('email')}
               className={cn(
-                'w-full rounded-lg border bg-[var(--bg-primary)] px-4 py-3 text-sm text-[var(--text-primary)] transition-colors placeholder:text-[var(--text-secondary)]/70',
+                'w-full rounded-none border-0 border-b bg-transparent px-0 py-[0.7rem] text-[1.05rem] text-[var(--ink)] transition-[border-color,box-shadow] duration-300 placeholder:text-[var(--mute)]/70 focus:outline-none',
                 errors.email
-                  ? 'border-red-700 dark:border-red-400'
-                  : 'border-[var(--border-hairline)] focus:border-[var(--accent-primary)]'
+                  ? 'border-red-700 focus:border-red-700 dark:border-red-400'
+                  : 'border-[var(--ink)] focus:border-[var(--em)] focus:shadow-[0_1px_0_var(--em)]'
               )}
               placeholder="you@example.com"
             />
@@ -305,14 +385,14 @@ export function EnquiryForm({
           </div>
         </div>
 
-        <div className="grid gap-6 sm:grid-cols-2">
+        <div className="grid gap-[1.4rem] sm:grid-cols-2">
           <div>
             <label
               htmlFor="phone"
-              className="mb-2 block text-xs font-medium tracking-[0.06em] text-[var(--text-primary)] uppercase"
+              className="block text-[0.78rem] font-semibold tracking-[0.12em] text-[var(--mute)] uppercase"
             >
               Phone Number{' '}
-              <span className="font-normal text-[var(--text-secondary)] normal-case">
+              <span className="font-normal tracking-normal normal-case">
                 (Optional)
               </span>
             </label>
@@ -325,10 +405,10 @@ export function EnquiryForm({
               aria-describedby={errors.phone ? 'phone-error' : undefined}
               {...register('phone')}
               className={cn(
-                'w-full rounded-lg border bg-[var(--bg-primary)] px-4 py-3 text-sm text-[var(--text-primary)] transition-colors placeholder:text-[var(--text-secondary)]/70',
+                'w-full rounded-none border-0 border-b bg-transparent px-0 py-[0.7rem] text-[1.05rem] text-[var(--ink)] transition-[border-color,box-shadow] duration-300 placeholder:text-[var(--mute)]/70 focus:outline-none',
                 errors.phone
-                  ? 'border-red-700 dark:border-red-400'
-                  : 'border-[var(--border-hairline)] focus:border-[var(--accent-primary)]'
+                  ? 'border-red-700 focus:border-red-700 dark:border-red-400'
+                  : 'border-[var(--ink)] focus:border-[var(--em)] focus:shadow-[0_1px_0_var(--em)]'
               )}
               placeholder="+91 ..."
             />
@@ -346,7 +426,7 @@ export function EnquiryForm({
           <div>
             <label
               htmlFor="category"
-              className="mb-2 block text-xs font-medium tracking-[0.06em] text-[var(--text-primary)] uppercase"
+              className="block text-[0.78rem] font-semibold tracking-[0.12em] text-[var(--mute)] uppercase"
             >
               Enquiry Category <span aria-hidden="true">*</span>
             </label>
@@ -355,8 +435,12 @@ export function EnquiryForm({
               aria-required="true"
               aria-invalid={Boolean(errors.category)}
               aria-describedby={errors.category ? 'category-error' : undefined}
-              {...register('category')}
-              className="w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-primary)] px-4 py-3 text-sm text-[var(--text-primary)] transition-colors focus:border-[var(--accent-primary)]"
+              {...register('category', {
+                onChange: (event: React.ChangeEvent<HTMLSelectElement>) => {
+                  setSelectedCategory(event.target.value as EnquiryCategory);
+                },
+              })}
+              className="w-full rounded-none border-0 border-b border-[var(--ink)] bg-[var(--bg)] px-0 py-[0.7rem] text-[1.05rem] text-[var(--ink)] transition-[border-color,box-shadow] duration-300 focus:border-[var(--em)] focus:shadow-[0_1px_0_var(--em)] focus:outline-none"
             >
               {ENQUIRY_CATEGORIES.map((category) => (
                 <option key={category} value={category}>
@@ -379,13 +463,13 @@ export function EnquiryForm({
         <div>
           <label
             htmlFor="message"
-            className="mb-2 block text-xs font-medium tracking-[0.06em] text-[var(--text-primary)] uppercase"
+            className="block text-[0.78rem] font-semibold tracking-[0.12em] text-[var(--mute)] uppercase"
           >
-            Message <span aria-hidden="true">*</span>
+            General Enquiry <span aria-hidden="true">*</span>
           </label>
           <textarea
             id="message"
-            rows={5}
+            rows={4}
             maxLength={2000}
             aria-required="true"
             aria-invalid={Boolean(errors.message)}
@@ -394,16 +478,16 @@ export function EnquiryForm({
             }
             {...register('message')}
             className={cn(
-              'w-full rounded-lg border bg-[var(--bg-primary)] px-4 py-3 text-sm text-[var(--text-primary)] transition-colors placeholder:text-[var(--text-secondary)]/70',
+              'w-full rounded-none border-0 border-b bg-transparent px-0 py-[0.7rem] text-[1.05rem] text-[var(--ink)] transition-[border-color,box-shadow] duration-300 placeholder:text-[var(--mute)]/70 focus:outline-none',
               errors.message
-                ? 'border-red-700 dark:border-red-400'
-                : 'border-[var(--border-hairline)] focus:border-[var(--accent-primary)]'
+                ? 'border-red-700 focus:border-red-700 dark:border-red-400'
+                : 'border-[var(--ink)] focus:border-[var(--em)] focus:shadow-[0_1px_0_var(--em)]'
             )}
             placeholder="Share a brief note regarding your general enquiry or collaboration idea..."
           />
           <p
             id="message-hint"
-            className="mt-1.5 text-xs text-[var(--text-secondary)]"
+            className="mt-1.5 text-[0.8rem] text-[var(--mute)]"
           >
             Up to 2,000 characters. Keep enquiries general and non-clinical.
           </p>
@@ -419,7 +503,7 @@ export function EnquiryForm({
         </div>
 
         <div>
-          <label className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
+          <label className="flex cursor-pointer items-start gap-3 text-[0.82rem] leading-relaxed text-[var(--mute)]">
             <input
               type="checkbox"
               aria-required="true"
@@ -428,20 +512,20 @@ export function EnquiryForm({
                 errors.privacyAccepted ? 'privacy-error' : undefined
               }
               {...register('privacyAccepted')}
-              className="mt-1 h-4 w-4 shrink-0 rounded accent-[var(--accent-primary)]"
+              className="mt-1 h-4 w-4 shrink-0 rounded-none accent-[var(--accent)]"
             />
             <span>
               I acknowledge the{' '}
               <Link
                 href="/privacy-policy"
-                className="underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--text-primary)]"
+                className="underline decoration-[var(--line)] underline-offset-4 hover:text-[var(--ink)]"
               >
                 Privacy Policy
               </Link>{' '}
               and{' '}
               <Link
                 href="/disclaimer"
-                className="underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--text-primary)]"
+                className="underline decoration-[var(--line)] underline-offset-4 hover:text-[var(--ink)]"
               >
                 Disclaimer
               </Link>
@@ -460,13 +544,14 @@ export function EnquiryForm({
           )}
         </div>
 
-        {canSubmit && mounted && (
-          <div className="pt-1">
-            <HCaptcha
-              ref={captchaRef}
+        {canSubmit && mounted && shouldLoadCaptcha && (
+          <div className="max-w-full overflow-x-hidden pt-1">
+            <LazyHCaptcha
+              key={isNarrowViewport ? 'compact' : 'normal'}
               sitekey={hCaptchaSiteKey}
-              reCaptchaCompat={false}
+              size={isNarrowViewport ? 'compact' : 'normal'}
               theme={resolvedTheme === 'dark' ? 'dark' : 'light'}
+              resetTick={captchaResetTick}
               onVerify={(token) => {
                 setValue('hCaptchaToken', token, { shouldValidate: true });
                 if (submitState.status === 'error') {
@@ -488,22 +573,24 @@ export function EnquiryForm({
           </div>
         )}
 
-        <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
           <button
             type="submit"
             disabled={!canSubmit || submitState.status === 'submitting'}
             aria-disabled={!canSubmit || submitState.status === 'submitting'}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[var(--btn-primary-bg)] px-7 text-xs font-medium tracking-[0.03em] text-[var(--btn-primary-fg)] transition-colors hover:bg-[var(--btn-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+            className="editorial-btn disabled:cursor-not-allowed disabled:opacity-50"
           >
             {!canSubmit && <Lock className="h-3.5 w-3.5" aria-hidden="true" />}
-            {submitState.status === 'submitting'
-              ? 'Sending Enquiry...'
-              : canSubmit
-                ? 'Send General Enquiry'
-                : 'Submissions Currently Offline'}
+            <span>
+              {submitState.status === 'submitting'
+                ? 'Sending Enquiry...'
+                : canSubmit
+                  ? 'Send message'
+                  : 'Submissions Currently Offline'}
+            </span>
           </button>
 
-          <p className="text-xs text-[var(--text-secondary)]">
+          <p className="text-[0.8rem] text-[var(--mute)]">
             {canSubmit
               ? 'Protected by hCaptcha spam verification.'
               : 'Disabled until Web3Forms access key is configured.'}
