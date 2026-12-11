@@ -1,5 +1,10 @@
 import type { Metadata, Viewport } from 'next';
-import { Bodoni_Moda, Geist } from 'next/font/google';
+import {
+  Bodoni_Moda,
+  Cormorant_Garamond,
+  Geist,
+  Manrope,
+} from 'next/font/google';
 import { ThemeProvider } from '@/components/providers/ThemeProvider';
 import { GoogleAnalyticsManager } from '@/components/providers/GoogleAnalyticsManager';
 import { SiteHeader } from '@/components/layout/SiteHeader';
@@ -28,14 +33,38 @@ const bodoniModa = Bodoni_Moda({
   display: 'swap',
 });
 
-export const viewport: Viewport = {
-  width: 'device-width',
-  initialScale: 1,
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#FAF9F6' },
-    { media: '(prefers-color-scheme: dark)', color: '#111113' },
-  ],
-};
+const cormorantGaramond = Cormorant_Garamond({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  style: ['normal', 'italic'],
+  variable: '--font-cormorant',
+  display: 'swap',
+});
+
+const manrope = Manrope({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-manrope',
+  display: 'swap',
+});
+
+export function generateViewport(): Viewport {
+  const comingSoon = isComingSoonMode();
+
+  return {
+    width: 'device-width',
+    initialScale: 1,
+    themeColor: comingSoon
+      ? [
+          { media: '(prefers-color-scheme: light)', color: '#FAF9F6' },
+          { media: '(prefers-color-scheme: dark)', color: '#111113' },
+        ]
+      : [
+          { media: '(prefers-color-scheme: light)', color: '#F8F6F0' },
+          { media: '(prefers-color-scheme: dark)', color: '#1B1D1B' },
+        ],
+  };
+}
 
 export function generateMetadata(): Metadata {
   const comingSoon = isComingSoonMode();
@@ -89,11 +118,16 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
   const personJsonLd = comingSoon ? null : buildPersonJsonLd();
   const websiteJsonLd = buildWebSiteJsonLd();
 
+  const fontClasses = comingSoon
+    ? `${geistSans.variable} ${bodoniModa.variable}`
+    : `${cormorantGaramond.variable} ${manrope.variable}`;
+
   return (
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${bodoniModa.variable}`}
+      data-design={comingSoon ? 'coming-soon' : 'editorial'}
+      className={fontClasses}
     >
       <body className="flex min-h-screen flex-col bg-[var(--bg-primary)] text-[var(--text-primary)] antialiased selection:bg-[var(--accent-soft)] selection:text-[var(--text-primary)]">
         {personJsonLd && (

@@ -50,6 +50,49 @@ function blockedAssetResponse() {
   });
 }
 
+const UNPUBLISHED_PHASE1_EXACT_REDIRECTS: Record<string, string> = {
+  '/about': '/#about',
+  '/contact': '/#contact',
+  '/services': '/#expertise',
+  '/life-counselling': '/#other-services',
+  '/relationship-coaching': '/#other-services',
+  '/astrology': '/#other-services',
+  '/numerology': '/#other-services',
+  '/palm-reading': '/#other-services',
+  '/face-reading': '/#other-services',
+  '/pranic-healing': '/#other-services',
+  '/vastu-consultation': '/#other-services',
+  '/crystal-guidance': '/#other-services',
+  '/resources': '/mental-wellbeing',
+  '/mental-wellbeing/stress': '/mental-wellbeing#stress',
+  '/mental-wellbeing/anxiety': '/mental-wellbeing#anxiety',
+  '/mental-wellbeing/depression': '/mental-wellbeing#depression',
+  '/tarot-card-reading/love-and-relationships':
+    '/tarot-card-reading#reading-types',
+  '/tarot-card-reading/career': '/tarot-card-reading#reading-types',
+};
+
+function getUnpublishedPhase1RedirectTarget(
+  normalizedPath: string
+): string | null {
+  if (normalizedPath in UNPUBLISHED_PHASE1_EXACT_REDIRECTS) {
+    return UNPUBLISHED_PHASE1_EXACT_REDIRECTS[normalizedPath];
+  }
+  if (
+    normalizedPath === '/psychology' ||
+    normalizedPath.startsWith('/psychology/')
+  ) {
+    return '/mental-wellbeing';
+  }
+  if (normalizedPath.startsWith('/mental-wellbeing/')) {
+    return '/mental-wellbeing';
+  }
+  if (normalizedPath.startsWith('/tarot-card-reading/')) {
+    return '/tarot-card-reading';
+  }
+  return null;
+}
+
 export function proxy(request: NextRequest) {
   const hostHeader =
     request.headers.get('x-forwarded-host') ||
@@ -65,12 +108,27 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(redirectTarget, 308);
   }
 
+  const { pathname } = request.nextUrl;
+  const normalizedPath =
+    pathname.length > 1
+      ? pathname.replace(/\/+$/, '').toLowerCase()
+      : pathname.toLowerCase();
+
   if (!isComingSoonMode()) {
+    const target = getUnpublishedPhase1RedirectTarget(normalizedPath);
+    if (target) {
+      const [targetPath, targetHash] = target.split('#');
+      const redirectUrl = request.nextUrl.clone();
+      redirectUrl.pathname = targetPath || '/';
+      redirectUrl.search = '';
+      redirectUrl.hash = targetHash ? `#${targetHash}` : '';
+      const response = NextResponse.redirect(redirectUrl, 307);
+      response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+      response.headers.set('Cache-Control', 'no-store');
+      return response;
+    }
     return NextResponse.next();
   }
-
-  const { pathname } = request.nextUrl;
-  const normalizedPath = pathname.toLowerCase();
 
   // Block enquiry/API routes during Coming Soon mode
   if (normalizedPath === '/api' || normalizedPath.startsWith('/api/')) {

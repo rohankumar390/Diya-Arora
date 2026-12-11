@@ -7,7 +7,7 @@ import {
 } from '@/lib/env';
 import { buildBreadcrumbJsonLd, createPageMetadata } from '@/lib/seo';
 import { EnquiryForm } from '@/components/forms/EnquiryForm';
-import { HeroSettle } from '@/components/ui/MotionPrimitives';
+import { EditorialRevealSetup } from '@/components/ui/Reveal';
 import { formatLocation } from '@/lib/utils';
 
 export const metadata = createPageMetadata({
@@ -16,6 +16,7 @@ export const metadata = createPageMetadata({
     'Send a general enquiry or connect with Diya Arora regarding psychology education, workshops, or academic collaborations.',
   path: '/contact',
   absoluteTitle: true,
+  allowIndexingOverride: false,
 });
 
 export default function ContactPage() {
@@ -35,6 +36,7 @@ export default function ContactPage() {
 
   return (
     <>
+      <EditorialRevealSetup />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -42,147 +44,132 @@ export default function ContactPage() {
         }}
       />
 
-      <section className="mx-auto max-w-6xl px-5 pt-12 pb-20 sm:px-8 sm:pt-16 sm:pb-24">
-        <HeroSettle className="max-w-2xl">
-          <p className="eyebrow-label text-[var(--accent-text)]">
-            Contact &amp; General Enquiries
-          </p>
-          <h1 className="text-hero-display mt-4 text-[var(--text-primary)]">
-            Let&apos;s start a{' '}
-            <span className="font-accent-serif font-normal text-[var(--accent-text)] italic">
-              conversation.
-            </span>
-          </h1>
-          <p className="mt-5 text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
-            For general enquiries, educational collaborations, student
-            workshops, or professional connections.
-          </p>
-        </HeroSettle>
+      <section className="pt-[clamp(2rem,5vw,4rem)] pb-[clamp(4rem,8vw,7rem)]">
+        <div className="mx-auto w-[min(1240px,100%-2.5rem)]">
+          <div className="max-w-2xl" data-reveal="">
+            <p className="editorial-label">Contact &amp; General Enquiries</p>
+            <h1 className="mt-4 text-[clamp(2.8rem,6.8vw,5.4rem)]">
+              Let&apos;s start a <em className="editorial-em">conversation.</em>
+            </h1>
+            <p className="mt-5 max-w-[48ch] text-[1.08rem] text-[var(--mute)]">
+              For general enquiries, educational collaborations, student
+              workshops, or professional connections.
+            </p>
+          </div>
 
-        <div className="mt-12 grid gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* Left info column */}
-          <aside className="space-y-6 lg:col-span-4">
-            <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-secondary)] p-6 sm:p-7">
-              <h2 className="eyebrow-label text-[var(--text-secondary)]">
-                Details
-              </h2>
+          <div className="mt-12 grid gap-[clamp(2rem,6vw,5rem)] lg:grid-cols-[0.8fr_1.2fr]">
+            <aside className="space-y-8" data-reveal="">
+              <div className="border-t border-[var(--line)] pt-6">
+                <h2 className="editorial-label">Details</h2>
 
-              <ul className="mt-5 space-y-5 text-sm text-[var(--text-secondary)]">
-                <li className="flex items-start gap-3">
-                  <MapPin
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-text)]"
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <p className="font-medium text-[var(--text-primary)]">
-                      Based In
-                    </p>
-                    <p>{locationText}</p>
-                    {siteConfig.contact.publicAddress && (
-                      <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                        {siteConfig.contact.publicAddress}
-                      </p>
-                    )}
-                  </div>
-                </li>
-
-                <li className="flex items-start gap-3">
-                  <Globe
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-text)]"
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <p className="font-medium text-[var(--text-primary)]">
-                      Languages
-                    </p>
-                    <p>{siteConfig.languages.join(', ')}</p>
-                  </div>
-                </li>
-
-                {siteConfig.contact.email && (
+                <ul className="mt-5 space-y-5 text-[0.95rem] text-[var(--mute)]">
                   <li className="flex items-start gap-3">
-                    <Mail
-                      className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-text)]"
+                    <MapPin
+                      className="mt-1 h-4 w-4 shrink-0 text-[var(--em)]"
                       aria-hidden="true"
                     />
                     <div>
-                      <p className="font-medium text-[var(--text-primary)]">
-                        Email
-                      </p>
-                      <a
-                        href={`mailto:${siteConfig.contact.email}`}
-                        className="underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--text-primary)]"
-                      >
-                        {siteConfig.contact.email}
-                      </a>
+                      <p className="font-medium text-[var(--ink)]">Based In</p>
+                      <p>{locationText}</p>
+                      {siteConfig.contact.publicAddress && (
+                        <p className="mt-1 text-xs text-[var(--mute)]">
+                          {siteConfig.contact.publicAddress}
+                        </p>
+                      )}
                     </div>
                   </li>
-                )}
 
-                {whatsappUrl && (
                   <li className="flex items-start gap-3">
-                    <MessageCircle
-                      className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-text)]"
+                    <Globe
+                      className="mt-1 h-4 w-4 shrink-0 text-[var(--em)]"
                       aria-hidden="true"
                     />
                     <div>
-                      <p className="font-medium text-[var(--text-primary)]">
-                        WhatsApp
-                      </p>
-                      <a
-                        href={whatsappUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--text-primary)]"
-                      >
-                        Message for general enquiry
-                      </a>
+                      <p className="font-medium text-[var(--ink)]">Languages</p>
+                      <p>{siteConfig.languages.join(', ')}</p>
                     </div>
                   </li>
-                )}
 
-                {siteConfig.contact.enquiryTimings && (
-                  <li className="flex items-start gap-3">
-                    <Clock
-                      className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-text)]"
-                      aria-hidden="true"
-                    />
-                    <div>
-                      <p className="font-medium text-[var(--text-primary)]">
-                        General Enquiry Timings
-                      </p>
-                      <p>{siteConfig.contact.enquiryTimings}</p>
-                    </div>
-                  </li>
-                )}
-              </ul>
+                  {siteConfig.contact.email && (
+                    <li className="flex items-start gap-3">
+                      <Mail
+                        className="mt-1 h-4 w-4 shrink-0 text-[var(--em)]"
+                        aria-hidden="true"
+                      />
+                      <div>
+                        <p className="font-medium text-[var(--ink)]">Email</p>
+                        <a
+                          href={`mailto:${siteConfig.contact.email}`}
+                          className="underline decoration-[var(--line)] underline-offset-4 hover:text-[var(--ink)]"
+                        >
+                          {siteConfig.contact.email}
+                        </a>
+                      </div>
+                    </li>
+                  )}
+
+                  {whatsappUrl && (
+                    <li className="flex items-start gap-3">
+                      <MessageCircle
+                        className="mt-1 h-4 w-4 shrink-0 text-[var(--em)]"
+                        aria-hidden="true"
+                      />
+                      <div>
+                        <p className="font-medium text-[var(--ink)]">
+                          WhatsApp
+                        </p>
+                        <a
+                          href={whatsappUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="underline decoration-[var(--line)] underline-offset-4 hover:text-[var(--ink)]"
+                        >
+                          Message for general enquiry
+                        </a>
+                      </div>
+                    </li>
+                  )}
+
+                  {siteConfig.contact.enquiryTimings && (
+                    <li className="flex items-start gap-3">
+                      <Clock
+                        className="mt-1 h-4 w-4 shrink-0 text-[var(--em)]"
+                        aria-hidden="true"
+                      />
+                      <div>
+                        <p className="font-medium text-[var(--ink)]">
+                          General Enquiry Timings
+                        </p>
+                        <p>{siteConfig.contact.enquiryTimings}</p>
+                      </div>
+                    </li>
+                  )}
+                </ul>
+              </div>
+
+              <div className="border-t border-[var(--line)] bg-[var(--bg2)] p-6 text-[0.88rem] leading-relaxed text-[var(--mute)]">
+                <h2 className="editorial-label">Scope &amp; Boundaries</h2>
+                <p className="mt-3">
+                  Diya Arora is currently a postgraduate psychology student.
+                  Clinical consultations, psychological diagnoses, therapy, and
+                  emergency mental health support are not provided via this
+                  website.
+                </p>
+                <p className="mt-3">
+                  If you or someone you know is experiencing an urgent mental
+                  health crisis, please contact local emergency services or a
+                  qualified healthcare facility immediately.
+                </p>
+              </div>
+            </aside>
+
+            <div className="min-w-0" data-reveal="">
+              <EnquiryForm
+                isFormAvailable={enquiryStatus.isReady}
+                web3FormsAccessKey={web3FormsAccessKey}
+                hCaptchaSiteKey={hCaptchaSiteKey}
+              />
             </div>
-
-            <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 text-xs leading-relaxed text-[var(--text-secondary)] sm:p-7 sm:text-sm">
-              <h2 className="eyebrow-label text-[var(--text-secondary)]">
-                Scope &amp; Boundaries
-              </h2>
-              <p className="mt-3">
-                Diya Arora is currently a postgraduate psychology student.
-                Clinical consultations, psychological diagnoses, therapy, and
-                emergency mental health support are not provided via this
-                website.
-              </p>
-              <p className="mt-3">
-                If you or someone you know is experiencing an urgent mental
-                health crisis, please contact local emergency services or a
-                qualified healthcare facility immediately.
-              </p>
-            </div>
-          </aside>
-
-          {/* Right form column */}
-          <div className="lg:col-span-8">
-            <EnquiryForm
-              isFormAvailable={enquiryStatus.isReady}
-              web3FormsAccessKey={web3FormsAccessKey}
-              hCaptchaSiteKey={hCaptchaSiteKey}
-            />
           </div>
         </div>
       </section>

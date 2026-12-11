@@ -1,8 +1,8 @@
 'use client';
 
 import { MessageCircle } from 'lucide-react';
-import { motion } from 'motion/react';
 import { buildWhatsAppUrl } from '@/config/site';
+import { trackPrivacySafeEvent } from '@/lib/analytics';
 
 export function WhatsAppButton() {
   const whatsappUrl = buildWhatsAppUrl();
@@ -12,18 +12,20 @@ export function WhatsAppButton() {
   }
 
   return (
-    <motion.a
+    <a
       href={whatsappUrl}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Send a general enquiry to Diya Arora on WhatsApp"
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed right-5 bottom-5 z-40 inline-flex items-center gap-2.5 rounded-full border border-[var(--border-strong)] bg-[var(--btn-primary-bg)] px-5 py-3 text-xs font-medium tracking-[0.02em] text-[var(--btn-primary-fg)] shadow-[var(--shadow-subtle)] transition-colors duration-200 hover:bg-[var(--btn-primary-hover)] sm:right-7 sm:bottom-7"
+      onClick={() =>
+        trackPrivacySafeEvent('whatsapp_click', {
+          source_section: 'floating_button',
+        })
+      }
+      className="fixed right-5 bottom-5 z-40 inline-flex items-center gap-2.5 rounded-full border border-[var(--accent)] bg-[var(--accent)] px-5 py-3 text-xs font-semibold tracking-[0.04em] text-[var(--on-accent)] shadow-[var(--shadow-subtle)] transition-colors duration-300 hover:bg-[var(--bg)] hover:text-[var(--accent)] sm:right-7 sm:bottom-7"
     >
       <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
       <span className="hidden sm:inline">General Enquiry</span>
-    </motion.a>
+    </a>
   );
 }

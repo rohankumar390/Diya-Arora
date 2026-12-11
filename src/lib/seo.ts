@@ -7,6 +7,7 @@ interface PageMetadataOptions {
   description: string;
   path: string;
   absoluteTitle?: boolean;
+  allowIndexingOverride?: boolean;
 }
 
 export function getCanonicalUrl(path: string): string {
@@ -21,6 +22,7 @@ export function createPageMetadata({
   description,
   path,
   absoluteTitle = false,
+  allowIndexingOverride = true,
 }: PageMetadataOptions): Metadata {
   const canonical = getCanonicalUrl(path);
   const comingSoon = isComingSoonMode();
@@ -29,6 +31,7 @@ export function createPageMetadata({
   const shouldIndex =
     siteConfig.allowSearchIndexing &&
     !isPreview &&
+    allowIndexingOverride &&
     (!comingSoon || path === '/');
 
   return {

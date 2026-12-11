@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const VIEWPORT_WIDTHS = [320, 375, 390, 430, 768, 1024, 1440, 1920];
+const VIEWPORT_WIDTHS = [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920];
 const ARTIFACTS_DIR = path.join(process.cwd(), 'qa-artifacts');
 const IS_COMING_SOON = process.env.NEXT_PUBLIC_COMING_SOON !== 'false';
 
@@ -102,6 +102,11 @@ if (IS_COMING_SOON) {
         '/contact',
         '/privacy-policy',
         '/disclaimer',
+        '/services',
+        '/psychology',
+        '/tarot-card-reading',
+        '/mental-wellbeing/stress',
+        '/resources',
         '/unknown-path',
       ]) {
         const res = await request.get(routePath, { maxRedirects: 0 });
@@ -247,18 +252,20 @@ if (IS_COMING_SOON) {
       {
         path: '/',
         expectedTitle:
-          'Diya Arora — Psychology, Mental Wellness & Personal Growth',
-        h1Text: 'A little more understanding.',
+          'Diya Arora — Psychology Education, Life Guidance & Tarot Reading',
+        h1Text: 'Find Clarity. Restore Balance. Discover Yourself.',
       },
       {
-        path: '/about',
-        expectedTitle: 'About Diya Arora — My Psychology Journey',
-        h1Text: 'Diya Arora',
+        path: '/mental-wellbeing',
+        expectedTitle:
+          'Mental Well-being — Stress, Anxiety & Emotional Health Education | Diya Arora',
+        h1Text: 'Understanding your emotional world with clarity.',
       },
       {
-        path: '/contact',
-        expectedTitle: 'Get in Touch — Diya Arora',
-        h1Text: "Let's start a conversation.",
+        path: '/tarot-card-reading',
+        expectedTitle:
+          'Tarot Card Reading in Amritsar & Online India — Reflective Guidance | Diya Arora',
+        h1Text: 'Discover a New Perspective Through Tarot.',
       },
       {
         path: '/privacy-policy',
@@ -342,8 +349,17 @@ if (IS_COMING_SOON) {
       const sitemapRes = await request.get('/sitemap.xml');
       expect(sitemapRes.status()).toBe(200);
       const sitemapBody = await sitemapRes.text();
-      expect(sitemapBody).toContain('https://www.diyaarora.com/about');
-      expect(sitemapBody).toContain('https://www.diyaarora.com/contact');
+      expect(sitemapBody).toContain('https://www.diyaarora.com');
+      expect(sitemapBody).toContain(
+        'https://www.diyaarora.com/mental-wellbeing'
+      );
+      expect(sitemapBody).toContain(
+        'https://www.diyaarora.com/tarot-card-reading'
+      );
+      expect(sitemapBody).toContain('https://www.diyaarora.com/privacy-policy');
+      expect(sitemapBody).toContain('https://www.diyaarora.com/disclaimer');
+      expect(sitemapBody).not.toContain('https://www.diyaarora.com/about');
+      expect(sitemapBody).not.toContain('https://www.diyaarora.com/contact');
 
       const robotsRes = await request.get('/robots.txt');
       expect(robotsRes.status()).toBe(200);
@@ -411,7 +427,7 @@ if (IS_COMING_SOON) {
       expect(JSON.stringify(parsed)).not.toMatch(/MedicalClinic|Physician/i);
     });
 
-    test('renders Diya Arora profile photograph cleanly on homepage and about page', async ({
+    test('renders Diya Arora profile photograph cleanly in hero and about section', async ({
       page,
     }) => {
       const altText =
@@ -436,9 +452,11 @@ if (IS_COMING_SOON) {
         await heroPhoto.evaluate((el) => getComputedStyle(el).filter)
       ).toBe('none');
 
-      // Verify About page portrait loads cleanly
-      await page.goto('/about', { waitUntil: 'networkidle' });
-      const aboutPhoto = page.getByAltText(altText);
+      // Verify homepage About section portrait loads cleanly
+      const aboutPhoto = page.getByAltText(
+        'Diya Arora — Postgraduate Psychology Student at GNDU'
+      );
+      await aboutPhoto.scrollIntoViewIfNeeded();
       await expect(aboutPhoto).toBeVisible();
       expect(
         await aboutPhoto.evaluate(
@@ -450,12 +468,16 @@ if (IS_COMING_SOON) {
 
   test.describe('Responsive layout across required widths', () => {
     for (const width of VIEWPORT_WIDTHS) {
-      test(`no horizontal overflow at ${width}px on homepage and contact`, async ({
+      test(`no horizontal overflow at ${width}px on core 3 pages`, async ({
         page,
       }) => {
         await page.setViewportSize({ width, height: 844 });
 
-        for (const routePath of ['/', '/about', '/contact']) {
+        for (const routePath of [
+          '/',
+          '/mental-wellbeing',
+          '/tarot-card-reading',
+        ]) {
           await page.goto(routePath, { waitUntil: 'networkidle' });
           const hasOverflow = await page.evaluate(
             () =>
@@ -472,7 +494,7 @@ if (IS_COMING_SOON) {
   });
 
   test.describe('Navigation, Theme, WhatsApp, and Contact Form behaviour', () => {
-    test('renders finalized DA logo cleanly in desktop header, mobile header/menu, and footer across themes', async ({
+    test('renders DA monogram wordmark cleanly in desktop header, mobile header/menu, and footer across themes', async ({
       page,
     }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
@@ -483,29 +505,29 @@ if (IS_COMING_SOON) {
         document.documentElement.classList.add('light');
       });
 
-      const headerLogoLight = page.locator('header a[href="/"] img').first();
+      const headerBrand = page.locator('header a[href="/"]').first();
+      await expect(headerBrand).toBeVisible();
+      await expect(headerBrand).toContainText('Diya Arora');
+      const headerLogoLight = headerBrand.locator('img').first();
       await expect(headerLogoLight).toBeVisible();
-      const headerLightBox = await headerLogoLight.boundingBox();
-      expect(headerLightBox?.height).toBeGreaterThanOrEqual(36);
-      expect(headerLightBox?.height).toBeLessThanOrEqual(44);
       expect(
         await headerLogoLight.evaluate(
           (img: HTMLImageElement) => img.complete && img.naturalWidth > 0
         )
       ).toBe(true);
 
-      const footerLogoLight = page.locator('footer a[href="/"] img').first();
-      await expect(footerLogoLight).toBeVisible();
-      const footerLightBox = await footerLogoLight.boundingBox();
-      expect(footerLightBox?.height).toBeGreaterThanOrEqual(40);
-      expect(footerLightBox?.height).toBeLessThanOrEqual(48);
+      const footerBrand = page.locator('footer a[href="/"]').first();
+      await expect(footerBrand).toBeVisible();
+      await expect(footerBrand).toContainText('Diya Arora');
+      await expect(footerBrand.locator('img').first()).toBeVisible();
 
       await page.evaluate(() => {
         localStorage.setItem('theme', 'dark');
         document.documentElement.classList.remove('light');
         document.documentElement.classList.add('dark');
       });
-      const headerLogoDark = page.locator('header a[href="/"] img').nth(1);
+      await expect(headerBrand).toBeVisible();
+      const headerLogoDark = headerBrand.locator('img').nth(1);
       await expect(headerLogoDark).toBeVisible();
       expect(
         await headerLogoDark.evaluate(
@@ -514,16 +536,14 @@ if (IS_COMING_SOON) {
       ).toBe(true);
 
       await page.setViewportSize({ width: 390, height: 844 });
-      const mobileHeaderLogo = page.locator('header a[href="/"] img').nth(1);
-      const mobileBox = await mobileHeaderLogo.boundingBox();
-      expect(mobileBox?.height).toBeGreaterThanOrEqual(30);
-      expect(mobileBox?.height).toBeLessThanOrEqual(36);
-
+      await expect(headerBrand).toBeVisible();
       await page.getByRole('button', { name: /open navigation menu/i }).click();
-      const drawerLogo = page
-        .locator('#mobile-navigation-drawer a[href="/"] img')
-        .nth(1);
-      await expect(drawerLogo).toBeVisible();
+      const drawerBrand = page
+        .locator('#mobile-navigation-drawer a[href="/"]')
+        .first();
+      await expect(drawerBrand).toBeVisible();
+      await expect(drawerBrand).toContainText('Diya Arora');
+      await expect(drawerBrand.locator('img').nth(1)).toBeVisible();
     });
 
     test('mobile navigation toggles cleanly and closes on Escape', async ({
@@ -582,19 +602,113 @@ if (IS_COMING_SOON) {
       await expect(waLinks).toHaveCount(0);
     });
 
-    test('contact form validates inputs and disables live submission when unconfigured', async ({
+    test('FAQ accordion expands and collapses cleanly', async ({ page }) => {
+      await page.goto('/#faq', { waitUntil: 'networkidle' });
+      const firstQuestion = page.getByRole('button', {
+        name: /How do psychology, guidance, and tarot fit under one brand\?/i,
+      });
+      await expect(firstQuestion).toHaveAttribute('aria-expanded', 'false');
+      await firstQuestion.click();
+      await expect(firstQuestion).toHaveAttribute('aria-expanded', 'true');
+      await firstQuestion.click();
+      await expect(firstQuestion).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    test('redirects unpublished Phase 2 and standalone pages while indexing only the 3-page launch architecture', async ({
+      request,
+    }) => {
+      const sitemapBody = await (await request.get('/sitemap.xml')).text();
+      for (const excludedPath of [
+        '/about',
+        '/contact',
+        '/services',
+        '/psychology',
+        '/psychology/psychotherapy',
+        '/psychology/emotional-wellbeing',
+        '/psychology/child-psychology',
+        '/mental-wellbeing/stress',
+        '/mental-wellbeing/anxiety',
+        '/mental-wellbeing/depression',
+        '/life-counselling',
+        '/relationship-coaching',
+        '/tarot-card-reading/love-and-relationships',
+        '/tarot-card-reading/career',
+        '/astrology',
+        '/numerology',
+        '/palm-reading',
+        '/face-reading',
+        '/pranic-healing',
+        '/vastu-consultation',
+        '/crystal-guidance',
+        '/resources',
+      ]) {
+        expect(sitemapBody).not.toContain(
+          `https://www.diyaarora.com${excludedPath}`
+        );
+
+        const res = await request.get(excludedPath, { maxRedirects: 0 });
+        expect(res.status()).toBe(307);
+        expect(res.headers()['x-robots-tag']).toContain('noindex');
+      }
+    });
+
+    test('simplified header navigation links and Other Services accordion work cleanly', async ({
       page,
     }) => {
-      await page.goto('/contact', { waitUntil: 'networkidle' });
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.goto('/', { waitUntil: 'networkidle' });
 
-      await expect(
-        page.getByText(/Enquiry form submissions are not yet active/i)
-      ).toBeVisible();
+      const nav = page.locator('header nav');
+      for (const label of [
+        'Home',
+        'About Diya',
+        'Mental Well-being',
+        'Tarot Reading',
+        'Other Services',
+        'Contact',
+      ]) {
+        await expect(nav.getByRole('link', { name: label })).toBeVisible();
+      }
 
-      const submitButton = page.getByRole('button', {
-        name: /Submissions Currently Offline/i,
+      const astrologerBtn = page.getByRole('button', { name: /Astrology/i });
+      await astrologerBtn.scrollIntoViewIfNeeded();
+      await expect(astrologerBtn).toHaveAttribute('aria-expanded', 'false');
+      await astrologerBtn.click();
+      await expect(astrologerBtn).toHaveAttribute('aria-expanded', 'true');
+      await expect(page.locator('#offering-panel-astrology')).toBeVisible();
+    });
+
+    test('contact form validates inputs, handles Web3Forms availability, and blocks real submissions in tests', async ({
+      page,
+    }) => {
+      const web3FormsCalls: string[] = [];
+      await page.route('https://api.web3forms.com/**', async (route) => {
+        web3FormsCalls.push(route.request().url());
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ success: true }),
+        });
       });
-      await expect(submitButton).toBeDisabled();
+
+      await page.goto('/#contact', { waitUntil: 'networkidle' });
+
+      const offlineBanner = page.getByText(
+        /Enquiry form submissions are not yet active/i
+      );
+
+      if ((await offlineBanner.count()) > 0) {
+        await expect(offlineBanner).toBeVisible();
+        const submitButton = page.getByRole('button', {
+          name: /Submissions Currently Offline/i,
+        });
+        await expect(submitButton).toBeDisabled();
+      } else {
+        const submitButton = page.getByRole('button', {
+          name: /Send message/i,
+        });
+        await expect(submitButton).toBeEnabled();
+      }
 
       const emailInput = page.getByLabel(/Email Address/i);
       await emailInput.fill('not-an-email');
@@ -602,6 +716,7 @@ if (IS_COMING_SOON) {
       await expect(
         page.getByText(/Please enter a valid email address/i)
       ).toBeVisible();
+      expect(web3FormsCalls).toEqual([]);
     });
 
     test('privacy policy discloses Web3Forms, hCaptcha, and consent-based GA4 accurately', async ({
@@ -639,7 +754,7 @@ if (IS_COMING_SOON) {
     test('capture required light and dark mode screenshots', async ({
       page,
     }) => {
-      test.setTimeout(60000);
+      test.setTimeout(120000);
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.emulateMedia({ colorScheme: 'light' });
       await page.goto('/', { waitUntil: 'load' });
@@ -671,21 +786,35 @@ if (IS_COMING_SOON) {
         document.documentElement.classList.remove('dark');
         document.documentElement.classList.add('light');
       });
-      await page.goto('/about', { waitUntil: 'networkidle' });
+      await page.goto('/mental-wellbeing', { waitUntil: 'networkidle' });
       await scrollToRevealAll(page);
       await page.screenshot({
-        path: path.join(ARTIFACTS_DIR, 'about-page.png'),
+        path: path.join(ARTIFACTS_DIR, 'mental-wellbeing-page.png'),
         fullPage: true,
       });
 
-      await page.goto('/contact', { waitUntil: 'networkidle' });
+      await page.goto('/tarot-card-reading', { waitUntil: 'networkidle' });
       await scrollToRevealAll(page);
       await page.screenshot({
-        path: path.join(ARTIFACTS_DIR, 'contact-page.png'),
+        path: path.join(ARTIFACTS_DIR, 'tarot-page.png'),
         fullPage: true,
       });
 
       await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto('/mental-wellbeing', { waitUntil: 'networkidle' });
+      await scrollToRevealAll(page);
+      await page.screenshot({
+        path: path.join(ARTIFACTS_DIR, 'mobile-mental-wellbeing.png'),
+        fullPage: true,
+      });
+
+      await page.goto('/tarot-card-reading', { waitUntil: 'networkidle' });
+      await scrollToRevealAll(page);
+      await page.screenshot({
+        path: path.join(ARTIFACTS_DIR, 'mobile-tarot-page.png'),
+        fullPage: true,
+      });
+
       await page.goto('/', { waitUntil: 'networkidle' });
       await page.evaluate(() => {
         localStorage.setItem('theme', 'light');
@@ -859,10 +988,13 @@ test.describe('Privacy-first GA4 gating and consent', () => {
       await expect(consentRegion).toHaveCount(0);
       await expect(page.locator('script#_next-ga')).toHaveCount(1);
 
-      // 5. In Full Website mode, client navigation updates sanitized location without duplicate tags
+      // 5. In Full Website mode, client navigation updates sanitized location & emits privacy-safe engagement events without duplicate tags
       if (!IS_COMING_SOON) {
-        await page.locator('header nav a[href="/about"]').first().click();
-        await page.waitForURL('https://www.diyaarora.com/about');
+        await page
+          .locator('header nav a[href="/mental-wellbeing"]')
+          .first()
+          .click();
+        await page.waitForURL('https://www.diyaarora.com/mental-wellbeing');
         await expect(page.locator('script#_next-ga')).toHaveCount(1);
         const postNavSnapshot = await page.evaluate(() => {
           const dl = (window as unknown as { dataLayer?: unknown[] }).dataLayer;
@@ -876,7 +1008,12 @@ test.describe('Privacy-first GA4 gating and consent', () => {
         });
         expect(postNavSnapshot).toContainEqual([
           'set',
-          { page_location: 'https://www.diyaarora.com/about' },
+          { page_location: 'https://www.diyaarora.com/mental-wellbeing' },
+        ]);
+        expect(postNavSnapshot).toContainEqual([
+          'event',
+          'navigate_mental_wellbeing',
+          { source_section: 'header_nav' },
         ]);
         const postNavConfigs = postNavSnapshot.filter(
           (item) =>

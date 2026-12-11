@@ -75,6 +75,7 @@ The application builds, renders, and serves all routes cleanly even when `NEXT_P
    - Keep **Google Signals** and **Ads Personalization** disabled.
    - Under **Data Streams -> Enhanced Measurement**, disable **Form interactions** so enquiry form activity is never automatically captured (page-view measurement remains enabled for general navigation without duplicate hits).
    - Ensure no Google Ads linking or remarketing audiences are configured.
+3. **Privacy-Safe Event Verification (DebugView):** `src/lib/analytics.ts` emits only sanitized conversion/navigation events (`navigate_mental_wellbeing`, `navigate_tarot_reading`, `tarot_enquiry_click`, `contact_cta_click`, `whatsapp_click`, `other_services_expand`, `enquiry_form_submitted`) with only non-PII parameters (`source_section`, `pillar_group`, `submission_type`). Verify in **GA4 Admin -> DebugView** on `https://www.diyaarora.com` after accepting analytics consent; confirm zero visitor emails, names, phones, messages, or specific health categories appear.
 
 ---
 

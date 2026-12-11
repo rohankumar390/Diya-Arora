@@ -24,23 +24,19 @@ export default function PrivacyPolicyPage() {
         }}
       />
 
-      <article className="mx-auto max-w-3xl px-5 pt-12 pb-20 sm:px-8 sm:pt-16 sm:pb-24">
-        <p className="eyebrow-label text-[var(--accent-text)]">
-          Legal &amp; Trust
-        </p>
-        <h1 className="text-hero-display mt-4 text-[var(--text-primary)]">
-          Privacy Policy
-        </h1>
-        <p className="mt-5 inline-block rounded-full border border-[var(--border-hairline)] bg-[var(--accent-soft)] px-4 py-1.5 text-xs font-medium text-[var(--text-primary)]">
+      <article className="mx-auto w-[min(780px,100%-2.5rem)] pt-[clamp(2rem,5vw,4rem)] pb-[clamp(4rem,8vw,7rem)]">
+        <p className="editorial-label">Legal &amp; Trust</p>
+        <h1 className="mt-4 text-[clamp(2.6rem,6vw,4.6rem)]">Privacy Policy</h1>
+        <p className="mt-5 inline-block border border-[var(--line)] bg-[var(--bg2)] px-4 py-1.5 text-xs font-medium text-[var(--ink)]">
           Draft for Website Owner Review Before Public Launch &bull; Last
           updated: {siteConfig.lastUpdated}
         </p>
 
-        <div className="mt-10 space-y-8 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+        <div className="mt-10 space-y-8 text-[0.98rem] leading-relaxed text-[var(--mute)]">
           <section aria-labelledby="pp-purpose">
             <h2
               id="pp-purpose"
-              className="text-xl font-medium tracking-[-0.02em] text-[var(--text-primary)] sm:text-2xl"
+              className="text-[1.7rem] font-medium text-[var(--ink)] sm:text-[2rem]"
             >
               1. Purpose of This Website
             </h2>
@@ -56,7 +52,7 @@ export default function PrivacyPolicyPage() {
           <section aria-labelledby="pp-collection">
             <h2
               id="pp-collection"
-              className="text-xl font-medium tracking-[-0.02em] text-[var(--text-primary)] sm:text-2xl"
+              className="text-[1.7rem] font-medium text-[var(--ink)] sm:text-[2rem]"
             >
               2. Information Collected via General Enquiries
             </h2>
@@ -73,7 +69,7 @@ export default function PrivacyPolicyPage() {
           <section aria-labelledby="pp-processing">
             <h2
               id="pp-processing"
-              className="text-xl font-medium tracking-[-0.02em] text-[var(--text-primary)] sm:text-2xl"
+              className="text-[1.7rem] font-medium text-[var(--ink)] sm:text-[2rem]"
             >
               3. How Enquiries Are Processed &amp; Third-Party Services
             </h2>
@@ -84,13 +80,13 @@ export default function PrivacyPolicyPage() {
             </p>
             <ul className="mt-3 list-disc space-y-2 pl-5">
               <li>
-                <strong className="font-medium text-[var(--text-primary)]">
+                <strong className="font-semibold text-[var(--ink)]">
                   Hosting Infrastructure:
                 </strong>{' '}
                 Vercel (application hosting and delivery).
               </li>
               <li>
-                <strong className="font-medium text-[var(--text-primary)]">
+                <strong className="font-semibold text-[var(--ink)]">
                   Form Processing &amp; Email Routing (when enabled):
                 </strong>{' '}
                 Web3Forms (processes general enquiry submissions and forwards
@@ -98,14 +94,14 @@ export default function PrivacyPolicyPage() {
                 reply-to).
               </li>
               <li>
-                <strong className="font-medium text-[var(--text-primary)]">
+                <strong className="font-semibold text-[var(--ink)]">
                   Anti-Spam Verification (when enabled):
                 </strong>{' '}
                 hCaptcha (protects the general enquiry form against automated
                 spam submissions).
               </li>
               <li>
-                <strong className="font-medium text-[var(--text-primary)]">
+                <strong className="font-semibold text-[var(--ink)]">
                   Website Analytics (Consent-Based, when enabled):
                 </strong>{' '}
                 Google Analytics 4 (loaded on{' '}
@@ -124,7 +120,7 @@ export default function PrivacyPolicyPage() {
           <section aria-labelledby="pp-retention">
             <h2
               id="pp-retention"
-              className="text-xl font-medium tracking-[-0.02em] text-[var(--text-primary)] sm:text-2xl"
+              className="text-[1.7rem] font-medium text-[var(--ink)] sm:text-[2rem]"
             >
               4. Data Retention
             </h2>
@@ -138,7 +134,7 @@ export default function PrivacyPolicyPage() {
           <section aria-labelledby="pp-contact">
             <h2
               id="pp-contact"
-              className="text-xl font-medium tracking-[-0.02em] text-[var(--text-primary)] sm:text-2xl"
+              className="text-[1.7rem] font-medium text-[var(--ink)] sm:text-[2rem]"
             >
               5. Contact Information
             </h2>
@@ -148,7 +144,7 @@ export default function PrivacyPolicyPage() {
                   For questions regarding this Privacy Policy, you may contact{' '}
                   <a
                     href={`mailto:${siteConfig.contact.email}`}
-                    className="underline decoration-[var(--border-strong)] underline-offset-4"
+                    className="underline decoration-[var(--line)] underline-offset-4"
                   >
                     {siteConfig.contact.email}
                   </a>
@@ -157,12 +153,12 @@ export default function PrivacyPolicyPage() {
               ) : (
                 <>
                   Verified direct contact email details will be published here
-                  and on the{' '}
+                  and in the{' '}
                   <Link
-                    href="/contact"
-                    className="underline decoration-[var(--border-strong)] underline-offset-4"
+                    href="/#contact"
+                    className="underline decoration-[var(--line)] underline-offset-4"
                   >
-                    Contact page
+                    Contact section
                   </Link>{' '}
                   once confirmed by the website owner.
                 </>

@@ -102,9 +102,9 @@ test('Full Website mode builds canonical bulk payload and deduplicates URLs', ()
   const payload = buildIndexNowPayload(
     [
       '/',
-      'https://www.diyaarora.com/about',
-      'https://www.diyaarora.com/about/',
-      '/contact',
+      'https://www.diyaarora.com/mental-wellbeing',
+      'https://www.diyaarora.com/mental-wellbeing/',
+      '/tarot-card-reading',
       '/privacy-policy',
       '/disclaimer',
     ],
@@ -161,12 +161,19 @@ test('resolveChangedUrlsFromFiles avoids redundant submissions for docs, tests, 
 
   assert.deepEqual(
     resolveChangedUrlsFromFiles(
-      ['src/app/about/page.tsx', 'src/app/contact/page.tsx'],
+      [
+        'src/app/mental-wellbeing/page.tsx',
+        'src/app/tarot-card-reading/page.tsx',
+        'src/app/about/page.tsx',
+      ],
       {
         comingSoon: false,
       }
     ),
-    ['https://www.diyaarora.com/about', 'https://www.diyaarora.com/contact']
+    [
+      'https://www.diyaarora.com/mental-wellbeing',
+      'https://www.diyaarora.com/tarot-card-reading',
+    ]
   );
 
   assert.deepEqual(
@@ -278,8 +285,8 @@ test('handles 400, 403, 422, 429, and 500 responses and blocks submission on fai
 
   assert.deepEqual(
     parseSitemapUrls(
-      `<urlset><url><loc>${INDEXNOW_HOMEPAGE_URL}</loc></url><url><loc>${INDEXNOW_HOMEPAGE_URL}/about</loc></url></urlset>`
+      `<urlset><url><loc>${INDEXNOW_HOMEPAGE_URL}</loc></url><url><loc>${INDEXNOW_HOMEPAGE_URL}/mental-wellbeing</loc></url></urlset>`
     ),
-    [INDEXNOW_HOMEPAGE_URL, `${INDEXNOW_HOMEPAGE_URL}/about`]
+    [INDEXNOW_HOMEPAGE_URL, `${INDEXNOW_HOMEPAGE_URL}/mental-wellbeing`]
   );
 });
